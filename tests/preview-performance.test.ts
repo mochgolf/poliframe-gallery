@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import sharp from 'sharp'
-import { inject, it, vi } from 'vitest'
+import { inject, it, onTestFinished, vi } from 'vitest'
 import * as color from '../src/main/imaging/color'
 import {
   gestureImages,
@@ -92,91 +92,93 @@ it('preview source requirement covers both axes after crop and quarter rotation'
   assert.ok(previewSourceSize(photo, transform, 500, 500) > 4096)
 })
 
-it('combined TIFF transform preserves exact ushort pixels for EXIF rotations, flips and asymmetric crop', async (t) => {
+// Keep every combination, but give each source fixture its own timeout and
+// diagnostic. One 256-transform test exceeded 15 seconds on Windows CI.
+const tiffTransformCases = ([3, 4] as const).flatMap(channels =>
+  Array.from({ length: 8 }, (_, index) => ({ channels, orientation: index + 1 })),
+)
+
+it.each(tiffTransformCases)('combined TIFF transform preserves exact ushort pixels for $channels channels, EXIF $orientation, rotations, flips and asymmetric crop', async ({ channels, orientation }) => {
   const directory = await mkdtemp(join(tmpdir(), 'poliframe-transform-'))
-  t.onTestFinished(() => rm(directory, { recursive: true, force: true }))
-  for (const channels of [3, 4] as const) {
-    const pixels = Buffer.from(
-      Array.from(
-        { length: 24 * 16 * channels },
-        (_, i) => (i * 37 + Math.floor(i / 19)) % 256,
-      ),
-    )
-    for (let orientation = 1; orientation <= 8; orientation++) {
-      const path = join(directory, `${channels}-${orientation}.tiff`)
-      let fixture = sharp(pixels, {
-        raw: { width: 24, height: 16, channels },
-      }).withMetadata({ orientation })
-      if (channels === 4)
-        fixture = fixture.withIccProfile('p3').toColourspace('rgb16')
-      await fixture.tiff({ compression: 'lzw' }).toFile(path)
-      const metadata = await sharp(path).metadata()
-      if (channels === 4) {
-        assert.equal(metadata.depth, 'ushort')
-        assert.equal(metadata.hasAlpha, true)
-      }
-      const oriented = metadata.autoOrient
-      const asset = { id: 'photo', name: 'photo', path, ...oriented, exif: {} }
-      for (const rotation of [0, 90, 180, 270]) {
-        for (const flipX of [false, true]) {
-          for (const flipY of [false, true]) {
-            const transform = {
-              ...identityTransform(),
-              rotation,
-              flipX,
-              flipY,
-              crop: { x: 0.1, y: 0.15, width: 0.7, height: 0.65 },
-            }
-            // Original LZW stages are the independent compatibility oracle.
-            let pipeline = await color.toWorkingPipeline(path)
-            let source = oriented
-            if (rotation) {
-              const normalized = await pipeline.toBuffer()
-              const rotated = await openImage(normalized)
-                .rotate(rotation)
-                .toColourspace('rgb16')
-                .withIccProfile('p3')
-                .tiff({ compression: 'lzw' })
-                .toBuffer()
-              pipeline = openImage(rotated)
-              source = (await sharp(rotated).metadata()).autoOrient
-            }
-            if (flipX || flipY) {
-              const flipped = await pipeline
-                .flop(flipX)
-                .flip(flipY)
-                .toColourspace('rgb16')
-                .withIccProfile('p3')
-                .tiff({ compression: 'lzw' })
-                .toBuffer()
-              pipeline = openImage(flipped)
-            }
-            const expected = await pipeline
-              .extract({
-                left: Math.round(source.width * 0.1),
-                top: Math.round(source.height * 0.15),
-                width: Math.round(source.width * 0.7),
-                height: Math.round(source.height * 0.65),
-              })
-              .resize(9, 7, { fit: 'cover' })
-              .toColourspace('rgb16')
-              .withIccProfile('p3')
-              .tiff({ compression: 'lzw' })
-              .toBuffer()
-            const actual = await transformImage(asset, transform, 9, 7)
-            const raw = (input: Buffer) =>
-              sharp(input)
-                .pipelineColourspace('rgb16')
-                .toColourspace('rgb16')
-                .raw({ depth: 'ushort' })
-                .toBuffer()
-            assert.deepEqual(
-              await raw(actual),
-              await raw(expected),
-              `channels ${channels}, orientation ${orientation}, rotation ${rotation}, flipX ${flipX}, flipY ${flipY}`,
-            )
-          }
+  onTestFinished(() => rm(directory, { recursive: true, force: true }))
+  const pixels = Buffer.from(
+    Array.from(
+      { length: 24 * 16 * channels },
+      (_, i) => (i * 37 + Math.floor(i / 19)) % 256,
+    ),
+  )
+  const path = join(directory, `${channels}-${orientation}.tiff`)
+  let fixture = sharp(pixels, {
+    raw: { width: 24, height: 16, channels },
+  }).withMetadata({ orientation })
+  if (channels === 4)
+    fixture = fixture.withIccProfile('p3').toColourspace('rgb16')
+  await fixture.tiff({ compression: 'lzw' }).toFile(path)
+  const metadata = await sharp(path).metadata()
+  if (channels === 4) {
+    assert.equal(metadata.depth, 'ushort')
+    assert.equal(metadata.hasAlpha, true)
+  }
+  const oriented = metadata.autoOrient
+  const asset = { id: 'photo', name: 'photo', path, ...oriented, exif: {} }
+  for (const rotation of [0, 90, 180, 270]) {
+    for (const flipX of [false, true]) {
+      for (const flipY of [false, true]) {
+        const transform = {
+          ...identityTransform(),
+          rotation,
+          flipX,
+          flipY,
+          crop: { x: 0.1, y: 0.15, width: 0.7, height: 0.65 },
         }
+        // Original LZW stages are the independent compatibility oracle.
+        let pipeline = await color.toWorkingPipeline(path)
+        let source = oriented
+        if (rotation) {
+          const normalized = await pipeline.toBuffer()
+          const rotated = await openImage(normalized)
+            .rotate(rotation)
+            .toColourspace('rgb16')
+            .withIccProfile('p3')
+            .tiff({ compression: 'lzw' })
+            .toBuffer()
+          pipeline = openImage(rotated)
+          source = (await sharp(rotated).metadata()).autoOrient
+        }
+        if (flipX || flipY) {
+          const flipped = await pipeline
+            .flop(flipX)
+            .flip(flipY)
+            .toColourspace('rgb16')
+            .withIccProfile('p3')
+            .tiff({ compression: 'lzw' })
+            .toBuffer()
+          pipeline = openImage(flipped)
+        }
+        const expected = await pipeline
+          .extract({
+            left: Math.round(source.width * 0.1),
+            top: Math.round(source.height * 0.15),
+            width: Math.round(source.width * 0.7),
+            height: Math.round(source.height * 0.65),
+          })
+          .resize(9, 7, { fit: 'cover' })
+          .toColourspace('rgb16')
+          .withIccProfile('p3')
+          .tiff({ compression: 'lzw' })
+          .toBuffer()
+        const actual = await transformImage(asset, transform, 9, 7)
+        const raw = (input: Buffer) =>
+          sharp(input)
+            .pipelineColourspace('rgb16')
+            .toColourspace('rgb16')
+            .raw({ depth: 'ushort' })
+            .toBuffer()
+        assert.deepEqual(
+          await raw(actual),
+          await raw(expected),
+          `channels ${channels}, orientation ${orientation}, rotation ${rotation}, flipX ${flipX}, flipY ${flipY}`,
+        )
       }
     }
   }
