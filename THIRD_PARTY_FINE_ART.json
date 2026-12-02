@@ -1,0 +1,259 @@
+{
+  "forkLicense": "AGPL-3.0-only",
+  "upstream": {
+    "repository": "https://github.com/antonreshetov/poliframe",
+    "commit": "a050ae6a919f0814b2852dbd4c5142a80a672c7d",
+    "author": "Anton Reshetov"
+  },
+  "colorEngine": {
+    "npm": "lcms-wasm@1.0.5",
+    "license": "MIT",
+    "upstream": "https://github.com/mm2/Little-CMS",
+    "note": "WASM bytes and declared LCMS version recorded in render manifest",
+    "wrapperSource": "https://github.com/mattdesl/lcms-wasm",
+    "upstreamLicenseSource": "https://raw.githubusercontent.com/mm2/Little-CMS/master/LICENSE"
+  },
+  "addedFontSource": {
+    "font": "https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf",
+    "license": "https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE",
+    "compressedAsset": {
+      "path": "vendor/fonts/NotoSansCJKsc-Regular.otf.br",
+      "format": "Brotli",
+      "quality": 11,
+      "mode": "font",
+      "bytes": 11444879,
+      "sha256": "ca11f7a9ce189b1f3343877dcb69523a98f070d42d0264dc13637da5e6ec4b75",
+      "restoredPath": "resources/fonts/NotoSansCJKsc-Regular.otf",
+      "restoredBytes": 16437364,
+      "restoredSha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "prepareCommand": "node scripts/prepare-fonts.mjs",
+      "note": "Lossless transport packaging of the original OFL font. The generated OTF is ignored by Git, restored offline with Node's built-in Brotli, and verified before atomic installation. No font modification, network request or new dependency."
+    }
+  },
+  "supplementalFontLicenseSources": {
+    "https://github.com/google/fonts/blob/main/ofl/cormorantgaramond/OFL.txt": "resources/licenses/cormorantgaramond-OFL.txt",
+    "https://github.com/google/fonts/blob/main/ofl/martianmono/OFL.txt": "resources/licenses/martianmono-OFL.txt",
+    "https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt": "resources/licenses/playfairdisplay-OFL.txt",
+    "https://github.com/google/fonts/blob/main/ofl/montserrat/OFL.txt": "resources/licenses/montserrat-OFL.txt",
+    "https://github.com/google/fonts/blob/main/ofl/ibmplexmono/OFL.txt": "resources/licenses/ibmplexmono-OFL.txt"
+  },
+  "fonts": [
+    {
+      "path": "resources/fonts/CormorantGaramond-Medium.ttf",
+      "family": "Cormorant Garamond Medium",
+      "sha256": "429c0b05c89a2e54a0cb8f2f67a27e4e0ec326dc08da1e41b1c143f9b6d57b3d",
+      "bytes": 80364,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/CormorantGaramond-MediumItalic.ttf",
+      "family": "Cormorant Garamond Medium",
+      "sha256": "0022182b8169c76fdf50277408935de8029e7665ff0ae729b3c2d01600d04d35",
+      "bytes": 84248,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/EBGaramond-Regular.ttf",
+      "family": "EB Garamond",
+      "sha256": "85d3aff4ac3b5581787e1ba8480444a98b29d7b02b5d39be6b70d71430ea01c6",
+      "bytes": 51596,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/GeistMono-Light.ttf",
+      "family": "Geist Mono Light",
+      "sha256": "0579030ab811db657d50fb003e86a67869c5594b2f2fe57cc2e981cd083c6588",
+      "bytes": 26976,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/GeistMono-Medium.ttf",
+      "family": "Geist Mono Medium",
+      "sha256": "f162c0b93ff71c38148ec82a74ae0b3c86f351e5262a1b97e40304d7aba59daf",
+      "bytes": 26936,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/GeistMono-Regular.ttf",
+      "family": "Geist Mono",
+      "sha256": "bfd162142d91101521a55f56ef37e8a641ea9f2eb6946fb2df8284a7880fa221",
+      "bytes": 20748,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/IBMPlexMono-Light.ttf",
+      "family": "IBM Plex Mono Light",
+      "sha256": "c33c41d18294aa43a47a32de508c7e9cc18a99c1f04b263ac1b43926e7f4bfae",
+      "bytes": 23676,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/IBMPlexMono-Regular.ttf",
+      "family": "IBM Plex Mono",
+      "sha256": "01ca071138ce13e1a4e66adeda1de97cdb5f8d55a273cbd2365b60b497a5a05c",
+      "bytes": 23976,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/IBMPlexSans-Regular.ttf",
+      "family": "IBM Plex Sans",
+      "sha256": "a34be2f218606a8ce3ae258cc651be20cf1c07cb5fb8f13b7b8d89b7f1c5b273",
+      "bytes": 56724,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/Inter-Light.ttf",
+      "family": "Inter Light",
+      "sha256": "0ca89f4c158eb2d90ef9b17ccc1e7468f3b27b5ea9a751042741c2c15ef463f7",
+      "bytes": 68160,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/Inter-Medium.ttf",
+      "family": "Inter Medium",
+      "sha256": "c0d48da478ee6c4272c934fc1fd4f3beaa6ee1c64c60ffa37374aa8dbe2807a5",
+      "bytes": 68008,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/Inter-Regular.ttf",
+      "family": "Inter",
+      "sha256": "db2007cac3f58427030755b0ff368cceef98dc503cf6d3d2aa366a4743f9749f",
+      "bytes": 66592,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/Inter-SemiBold.ttf",
+      "family": "Inter SemiBold",
+      "sha256": "e8f1310969c036c801b1a95984d52d9233cd818a76dad878f981ca7c5a1f3b79",
+      "bytes": 68060,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/JetBrainsMono-Regular.ttf",
+      "family": "JetBrains Mono",
+      "sha256": "a187c78346862e42584d87a3b9d681b4f76860e8ccf0227ac970b1ccdc9df25c",
+      "bytes": 57404,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/MartianMono-Bold.ttf",
+      "family": "Martian Mono",
+      "sha256": "faedcc62e9dbdcc4c61386d052b323c191e706a9b3973e2f875f18b1546d1524",
+      "bytes": 24532,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/MartianMono-Regular.ttf",
+      "family": "Martian Mono",
+      "sha256": "5456762a5aab029d5c7ed08e55020c09ffcd26e3b789a1f77409be4cb874a90e",
+      "bytes": 24212,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/Montserrat-Light.ttf",
+      "family": "Montserrat Light",
+      "sha256": "10cc340f2aa29f2c693094ef4ea4b9c9558ffc72823e7ef693ca2395737aa5bf",
+      "bytes": 44316,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/Montserrat-Regular.ttf",
+      "family": "Montserrat",
+      "sha256": "b32dfec470f47ec29ca06deae23ed152c14595be7eed6ec77d240bc9c2671a48",
+      "bytes": 44272,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/NotoSansCJKsc-Regular.otf",
+      "family": "Noto Sans CJK SC",
+      "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "bytes": 16437364,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/PlayfairDisplay-Medium.ttf",
+      "family": "Playfair Display Medium",
+      "sha256": "0ad081788aa902d0f047499415f2fdf46abeed28e907875096ce8f2c6a3c4772",
+      "bytes": 54384,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/PlayfairDisplay-MediumItalic.ttf",
+      "family": "Playfair Display Medium",
+      "sha256": "06892297e69472d8a4ee54e50886514f6c86fc33933529a786ad1006dc0a5274",
+      "bytes": 50448,
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "resources/fonts/SpaceGrotesk-Regular.ttf",
+      "family": "Space Grotesk",
+      "sha256": "5ede28c4425f3fe4830c8f4754b39e9a87a93d0c3baa5e0a9924532aaa8a98bd",
+      "bytes": 114428,
+      "license": "OFL-1.1"
+    }
+  ],
+  "fineArtFontAllowlist": [
+    "GeistMono-Regular.ttf",
+    "Inter-Regular.ttf",
+    "NotoSansCJKsc-Regular.otf"
+  ],
+  "licenses": [
+    {
+      "path": "resources/licenses/EBGaramond-OFL.txt",
+      "sha256": "0985066662eb755ed3683ae5482a81a9195b49ce3f7e165cc2388b3dbece7dd7"
+    },
+    {
+      "path": "resources/licenses/GeistMono-OFL.txt",
+      "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f"
+    },
+    {
+      "path": "resources/licenses/IBMPlexSans-OFL.txt",
+      "sha256": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d"
+    },
+    {
+      "path": "resources/licenses/Inter-OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    {
+      "path": "resources/licenses/JetBrainsMono-OFL.txt",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+    },
+    {
+      "path": "resources/licenses/LittleCMS-MIT.txt",
+      "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+    },
+    {
+      "path": "resources/licenses/NotoSansCJK-OFL.txt",
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "resources/licenses/SpaceGrotesk-OFL.txt",
+      "sha256": "c6dec685825f73b18c20926fddc65e8315642e12986f15db0699170940a09efc"
+    },
+    {
+      "path": "resources/licenses/cormorantgaramond-OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956"
+    },
+    {
+      "path": "resources/licenses/ibmplexmono-OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    {
+      "path": "resources/licenses/lcms-wasm-MIT.txt",
+      "sha256": "0ab16b2bfb8b51ce0889f89b59724f9f8f15a5af5d32965f75b7949010fe0383"
+    },
+    {
+      "path": "resources/licenses/martianmono-OFL.txt",
+      "sha256": "ddafd2c3f37ef1d83ef284ca63e159befd3820850c5e9eded14ca52eee92c256"
+    },
+    {
+      "path": "resources/licenses/montserrat-OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e"
+    },
+    {
+      "path": "resources/licenses/playfairdisplay-OFL.txt",
+      "sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e"
+    }
+  ]
+}

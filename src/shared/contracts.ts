@@ -1,3 +1,5 @@
+import type { FineArtApi, FineArtSourceInfo } from './fine-art-api'
+
 export type Units = 'percent' | 'pixels'
 export type LayoutMode = 'horizontal' | 'vertical' | 'grid'
 export type CaptionStyle
@@ -21,6 +23,7 @@ export interface Photo {
   width: number
   height: number
   thumbnail: string
+  color?: FineArtSourceInfo
   exif: Partial<
     Record<
       'camera' | 'lens' | 'focal' | 'aperture' | 'shutter' | 'iso' | 'date',
@@ -163,6 +166,7 @@ export interface SupporterStatus {
   email: string | null
 }
 export interface AppApi {
+  fineArt: FineArtApi
   supporter: {
     onShowLicense: (callback: () => void) => () => void
     status: () => Promise<SupporterStatus>

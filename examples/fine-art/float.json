@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "revision": 0,
+  "crop": {
+    "rotation": 0,
+    "flipX": false,
+    "flipY": false,
+    "aspect": "original",
+    "orientation": "landscape",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "page": {
+    "preset": "30x40cm",
+    "widthMm": 400,
+    "heightMm": 300,
+    "marginsMm": {
+      "top": 28,
+      "right": 28,
+      "bottom": 38,
+      "left": 28
+    }
+  },
+  "mount": {
+    "style": "float",
+    "paperBorderMm": {
+      "top": 8,
+      "right": 8,
+      "bottom": 8,
+      "left": 8
+    },
+    "overlapMm": 0,
+    "floatGapMm": 10
+  },
+  "paper": {
+    "preset": "cotton-matte",
+    "color": "#f6f3eb",
+    "texture": 0.35
+  },
+  "mat": {
+    "preset": "warm-white",
+    "color": "#f1eee5",
+    "thicknessMm": 1.5,
+    "bevelMm": 1.2,
+    "texture": 0.28
+  },
+  "frame": {
+    "enabled": true,
+    "material": "black-metal",
+    "widthMm": 4,
+    "color": "#242527"
+  },
+  "presentation": {
+    "background": "#e7e6e2",
+    "paddingMm": 12,
+    "shadows": true,
+    "textures": true,
+    "seed": 2460
+  },
+  "metadata": {
+    "title": "",
+    "series": "",
+    "number": "",
+    "photographer": "",
+    "camera": "",
+    "lens": "",
+    "film": "",
+    "format": "",
+    "iso": "",
+    "ei": "",
+    "aperture": "",
+    "shutter": "",
+    "development": "",
+    "date": "",
+    "location": "",
+    "notes": ""
+  },
+  "caption": {
+    "enabled": false,
+    "fields": [
+      "title",
+      "film",
+      "format"
+    ],
+    "fontFamily": "Geist Mono",
+    "fontSizePt": 9,
+    "lineHeight": 1.45,
+    "color": "#343434",
+    "align": "left",
+    "gapMm": 5,
+    "heightMm": 16
+  },
+  "color": {
+    "untaggedPolicy": "reject",
+    "intent": "relative-colorimetric",
+    "blackPointCompensation": true
+  },
+  "output": {
+    "purpose": "display",
+    "dpi": 300,
+    "format": "tiff",
+    "depth": 16,
+    "profile": "srgb",
+    "quality": 95
+  }
+}

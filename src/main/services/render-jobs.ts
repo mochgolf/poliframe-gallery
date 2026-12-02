@@ -18,6 +18,11 @@ export class RenderJobs {
   private stopping?: Promise<void>
   private timer?: ReturnType<typeof setTimeout>
 
+  constructor(
+    private readonly workerFile = path.join(__dirname, '../imaging/worker.js'),
+    private readonly timeoutMs = 120_000,
+  ) {}
+
   request<T>(type: Job['type'], payload: object): Promise<T> {
     if (this.closed)
       return Promise.reject(new Error('Application is closing'))
@@ -41,7 +46,7 @@ export class RenderJobs {
     if (this.active || this.stopping || !this.queue.length || this.closed)
       return
     if (!this.worker) {
-      const worker = new Worker(path.join(__dirname, '../imaging/worker.js'))
+      const worker = new Worker(this.workerFile)
       this.worker = worker
       worker.on('message', (message) => {
         if (this.worker !== worker || this.active?.id !== message.id)
@@ -71,7 +76,7 @@ export class RenderJobs {
     })
     this.timer = setTimeout(
       () => this.reset(new Error('Rendering exceeded the time limit')),
-      120_000,
+      this.timeoutMs,
     )
   }
 

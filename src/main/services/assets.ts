@@ -4,6 +4,7 @@ import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import { ImageMetadata } from '../imaging'
+import { inspectFineArtSource, renderSourcePreview } from '../imaging/fine-art-renderer'
 
 export interface Asset extends Photo {
   path: string
@@ -12,6 +13,48 @@ export class AssetRegistry {
   readonly metadata = new ImageMetadata()
   private pendingImports = 0
   private readonly assets = new Map<string, Asset>()
+
+  constructor(private readonly fineArtScratchRoot?: string) {}
+
+  async importFineArt(file: string, policy: 'reject' | 'assume-srgb' = 'reject'): Promise<Photo> {
+    if (typeof file !== 'string' || !path.isAbsolute(file) || file.includes('\0'))
+      throw new Error('无效的原图路径。')
+    const stats = await stat(file)
+    if (!stats.isFile() || stats.size > 2 * 1024 * 1024 * 1024)
+      throw new Error('输入文件超过 2 GiB 预算，或不是普通文件。')
+    if (this.assets.size + this.pendingImports >= 160)
+      throw new Error('图像池已满，请先移除不使用的图像。')
+    this.pendingImports++
+    try {
+      const info = await inspectFineArtSource(file)
+      if (!info.tagged && policy === 'reject')
+        throw new Error('原图没有嵌入 ICC。请给原图指定正确的配置文件，或明确选择「假定 sRGB」后重新导入。')
+      const thumbnail = await renderSourcePreview(file, policy, 1200, this.fineArtScratchRoot)
+      const asset: Asset = {
+        id: randomUUID(),
+        path: file,
+        name: path.basename(file),
+        width: info.width,
+        height: info.height,
+        thumbnail: `data:image/png;base64,${thumbnail.toString('base64')}`,
+        exif: {},
+        color: {
+          depth: info.depth,
+          tagged: info.tagged,
+          profileSha256: info.profileSha256,
+          sourceSha256: info.sourceSha256,
+          sourceBytes: info.sourceBytes,
+          assumedSrgb: !info.tagged && policy === 'assume-srgb',
+        },
+      }
+      this.assets.set(asset.id, asset)
+      const { path: _, ...photo } = asset
+      return photo
+    }
+    finally {
+      this.pendingImports--
+    }
+  }
 
   async import(file: string): Promise<Photo> {
     if (

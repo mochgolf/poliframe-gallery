@@ -7,3 +7,14 @@ node_modules
 .DS_Store
 
 /docs/
+
+# Generated offline from the lossless Brotli asset in vendor/fonts.
+/resources/fonts/NotoSansCJKsc-Regular.otf
+/resources/fonts/.prepare-font-*.tmp
+
+# Private photography projects and native render intermediates.
+*.pfart.json
+*.assets/
+*.render.json
+.poliframe-fa-*/
+FineArtCache/
