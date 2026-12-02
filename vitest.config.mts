@@ -10,6 +10,9 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     globalSetup: ['tests/global-setup.ts'],
     pool: 'forks',
+    // Native image jobs already use libvips threads; bounded file concurrency
+    // avoids multiplying large raster allocations and starving timed checks.
+    maxWorkers: 2,
     env: { PANGOCAIRO_BACKEND: 'fontconfig' },
     testTimeout: 15000,
     hookTimeout: 30000,

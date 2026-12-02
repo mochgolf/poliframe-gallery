@@ -517,8 +517,11 @@ it('caption spacing keeps updating during the gesture without starving the rende
     'native caption layout must not be approximated',
   )
   editor.endSpacing()
-  await new Promise(resolve => setTimeout(resolve, 20))
-  assert.equal(editor.rendering, false)
+  await flush()
+  await vi.waitFor(() => {
+    assert.equal(editor.rendering, false)
+    assert.equal(editor.preview.revision, editor.renderRevision)
+  }, { timeout: 1000, interval: 10 })
 })
 
 it('an in-flight native render cannot replace newer local spacing geometry', async (t) => {

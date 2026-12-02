@@ -4,19 +4,26 @@ import '../imaging/fonts'
 
 interface Job {
   id: number
-  type: 'preview' | 'export'
+  type: 'preview' | 'export' | 'import'
   payload: object
   resolve: (value: any) => void
   reject: (error: Error) => void
 }
 export class RenderJobs {
   private worker?: Worker
+  private workerThreadId?: number
   private active?: Job
   private queue: Job[] = []
   private sequence = 0
   private closed = false
   private stopping?: Promise<void>
   private timer?: ReturnType<typeof setTimeout>
+
+  constructor(
+    private readonly workerFile = path.join(__dirname, '../imaging/worker.js'),
+    private readonly timeoutMs = 120_000,
+    private readonly onWorkerStopped?: (threadId: number) => Promise<void>,
+  ) {}
 
   request<T>(type: Job['type'], payload: object): Promise<T> {
     if (this.closed)
@@ -41,8 +48,9 @@ export class RenderJobs {
     if (this.active || this.stopping || !this.queue.length || this.closed)
       return
     if (!this.worker) {
-      const worker = new Worker(path.join(__dirname, '../imaging/worker.js'))
+      const worker = new Worker(this.workerFile)
       this.worker = worker
+      this.workerThreadId = worker.threadId
       worker.on('message', (message) => {
         if (this.worker !== worker || this.active?.id !== message.id)
           return
@@ -71,7 +79,7 @@ export class RenderJobs {
     })
     this.timer = setTimeout(
       () => this.reset(new Error('Rendering exceeded the time limit')),
-      120_000,
+      this.timeoutMs,
     )
   }
 
@@ -80,12 +88,15 @@ export class RenderJobs {
       return this.stopping
     clearTimeout(this.timer)
     const worker = this.worker
+    const threadId = this.workerThreadId
     this.worker = undefined
+    this.workerThreadId = undefined
     const active = this.active
     this.active = undefined
-    const stopped = worker
-      ? worker.terminate().then(() => {})
-      : Promise.resolve()
+    const stopped = (worker ? worker.terminate().then(() => {}) : Promise.resolve()).then(async () => {
+      if (threadId !== undefined)
+        await this.onWorkerStopped?.(threadId)
+    })
     const completion = stopped.then(
       () => {
         this.stopping = undefined
@@ -120,11 +131,18 @@ export class RenderJobs {
       job.reject(new Error('Application is closing')),
     )
     this.queue = []
-    this.active?.reject(new Error('Application is closing'))
+    const active = this.active
     this.active = undefined
     const worker = this.worker
+    const threadId = this.workerThreadId
     this.worker = undefined
-    await worker?.terminate()
-    await this.stopping
+    this.workerThreadId = undefined
+    try {
+      await worker?.terminate()
+      if (threadId !== undefined)
+        await this.onWorkerStopped?.(threadId)
+      await this.stopping
+    }
+    finally { active?.reject(new Error('Application is closing')) }
   }
 }

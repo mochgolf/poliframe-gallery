@@ -59,13 +59,27 @@ for (const [face, description] of Object.entries(captionFonts)) {
       expected,
       'font description must select the embedded family and style',
     )
-    const fallback = await render(
-      `NonexistentPoliframeFont ${style} ${weight} 40`,
-    )
+    // An unknown family may legitimately fall back to this very font when
+    // Fontconfig has few system fonts (notably on Windows runners). Use an
+    // explicitly registered, different face as the negative control.
+    const controlFace = face.startsWith('JetBrainsMono-')
+      ? 'CormorantGaramond-Medium'
+      : 'JetBrainsMono-Regular'
+    const control = await sharp({
+      text: {
+        text: content,
+        font: `${captionFonts[controlFace]} 40`,
+        fontfile: resolve('resources/fonts', `${controlFace}.ttf`),
+        rgba: true,
+        dpi: 72,
+      },
+    })
+      .png()
+      .toBuffer()
     assert.notDeepEqual(
       actual,
-      fallback,
-      'the bundled font must not silently fall back',
+      control,
+      'distinct bundled families must produce distinct text rasters',
     )
   })
 }
