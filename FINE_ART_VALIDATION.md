@@ -1,5 +1,7 @@
 # Fine Art 1.1.0-alpha.1 validation
 
+This is the historical alpha.1 baseline. Current alpha.2 camera/lens presets, preview/cache changes, 100MP measurements and regression results are recorded in [FINE_ART_PERFORMANCE.md](FINE_ART_PERFORMANCE.md).
+
 Executed 2026-12-02 on Linux x64. Native engine: renderer 1.0.1, color strategy `lcms-xyz-float-v2`, Sharp 0.35.5 / libvips 8.18.7 / lcms-wasm 1.0.5. This describes observed results and their limits.
 
 ## Build and regression gates

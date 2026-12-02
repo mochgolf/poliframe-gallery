@@ -17,6 +17,7 @@ import {
   toMillimetres,
 } from '../../../shared/fine-art'
 import FineArtCrop from './FineArtCrop.vue'
+import FineArtGearPanel from './FineArtGearPanel.vue'
 import FineArtNumber from './FineArtNumber.vue'
 
 const emit = defineEmits<{ dirtyChange: [dirty: boolean] }>()
@@ -831,7 +832,13 @@ useEventListener(window, 'keydown', (event) => {
               </div>
             </section>
             <section class="fine-art-section">
-              <h2>摄影信息</h2><div class="fine-art-two-col">
+              <h2>摄影信息</h2>
+              <FineArtGearPanel
+                :metadata="e.document.metadata"
+                :disabled="e.busy"
+                @apply="metadata => e.update(d => { d.metadata = metadata })"
+              />
+              <div class="fine-art-two-col">
                 <label
                   v-for="field in metadataFields"
                   :key="field.key"
@@ -973,6 +980,17 @@ useEventListener(window, 'keydown', (event) => {
             印刷平面
           </button>
         </div>
+        <label class="fine-art-preview-quality">
+          <span>预览精度</span>
+          <select
+            v-model="e.previewQuality"
+            aria-label="预览精度"
+            :disabled="e.busy"
+          >
+            <option value="interactive">流畅预览</option>
+            <option value="reference">校验预览</option>
+          </select>
+        </label>
         <span
           v-if="e.photo"
           class="fine-art-preview-state"
@@ -980,8 +998,14 @@ useEventListener(window, 'keydown', (event) => {
           v-if="e.rendering"
           :size="12"
           class="animate-spin"
-        />{{ e.rendering ? '正在更新预览' : e.previewCurrent ? '原生渲染预览' : '等待预览' }}</span>
+        />{{ e.interacting ? '裁切中 · 松手更新' : e.rendering ? '正在更新预览' : e.previewCurrent ? `${e.previewQuality === 'reference' ? '原精度校验' : '线性浮点预览'}${e.preview?.elapsedMs !== undefined ? ` · ${(e.preview.elapsedMs / 1000).toFixed(2)} s` : ''}` : '等待预览' }}</span>
       </div>
+      <p
+        v-if="e.photo"
+        class="fine-art-preview-note"
+      >
+        {{ e.previewQuality === 'interactive' ? '流畅预览按视口取样；文字保持最终排版。导出始终从原始高位深图像渲染。' : '校验预览从完整输出栅格缩小；适合检查细边、纹理与深度裁切，耗时较长。' }}
+      </p>
 
       <div
         v-if="e.error"
@@ -1056,7 +1080,7 @@ useEventListener(window, 'keydown', (event) => {
           >
             <ImagePlus />选择照片
           </Button>
-          <span class="fine-art-drop-hint">或将照片拖到这里</span>
+          <span class="fine-art-drop-hint">{{ e.busy ? '正在后台建立色彩管理预览；大图首次导入需要等待…' : '或将照片拖到这里 · 预览缓存保存在本机' }}</span>
           <label class="fine-art-untagged">未标记 ICC 的图片<select
             v-model="e.importPolicy"
             aria-label="未标记 ICC 的导入策略"
@@ -1310,6 +1334,9 @@ input[type='color'] { width: 44px; height: 33px; border: 1px solid var(--input);
 .fine-art-purpose-toggle button[aria-pressed='true'] { background: #42433f; color: #f3f0e8; }
 .fine-art-purpose-toggle button:disabled { opacity: .45; }
 .fine-art-preview-state { display: inline-flex; align-items: center; gap: 6px; color: #a2a49f; font-size: 10px; }
+.fine-art-preview-quality { display: flex; align-items: center; gap: 7px; color: #b4b6b0; font-size: 10px; margin-left: auto; }
+.fine-art-preview-quality select { background: #202221; color: #ebe9e2; border: 1px solid #ffffff20; border-radius: 4px; padding: 5px; width: auto; height: 29px; font-size: 11px; }
+.fine-art-preview-note { color: #a2a49f; font-size: 10px; padding: 7px 20px; border-bottom: 1px solid #ffffff08; }
 .fine-art-preview-stage { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: auto; display: grid; }
 .fine-art-preview-content { position: relative; min-width: 100%; min-height: 100%; width: max-content; height: max-content; display: flex; align-items: center; justify-content: center; padding: 36px; }
 .fine-art-preview-content img { display: block; max-width: none; object-fit: contain; flex: 0 0 auto; }

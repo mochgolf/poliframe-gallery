@@ -11,7 +11,7 @@ import type {
 } from './fine-art-color'
 import type { FineArtMaterialLayer } from './fine-art-materials'
 import { randomUUID } from 'node:crypto'
-import { readFile, rename, rm, stat } from 'node:fs/promises'
+import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import sharp from 'sharp'
@@ -37,6 +37,7 @@ import {
   fineArtNative,
   hashFineArtDecodedPixels,
   hashFineArtFile,
+  inspectFineArtPreviewSource,
   pixelBytes,
   prepareFineArtSource,
   sha256,
@@ -47,11 +48,14 @@ import {
   buildFineArtMaterialPlan,
   sampleFineArtTexture,
 } from './fine-art-materials'
+import { chooseFineArtPreviewLevel, FINE_ART_PREVIEW_VERSION, prepareFineArtPreviewSource } from './fine-art-preview-source'
+import { openFineArtTiff } from './fine-art-tiff'
+import { PreviewCache } from './preview-cache'
 import './fonts'
 
 export { inspectFineArtSource, renderSourcePreview } from './fine-art-color'
 
-export const FINE_ART_RENDERER_VERSION = '1.0.1'
+export const FINE_ART_RENDERER_VERSION = '1.1.0'
 export const FINE_ART_FONTS: Readonly<Record<string, string>> = {
   'Geist Mono': 'GeistMono-Regular.ttf',
   'Inter': 'Inter-Regular.ttf',
@@ -62,6 +66,9 @@ export interface FineArtRenderOptions {
   maxSize?: number
   resources?: string
   scratchDir?: string
+  /** Reference keeps the full master path. Exports always use reference. */
+  previewQuality?: 'interactive' | 'reference'
+  previewCacheRoot?: string
 }
 
 export interface FineArtFontEvidence {
@@ -98,6 +105,8 @@ export interface FineArtRenderManifest {
     depth: 8 | 16
     dpi: number
     resampling: 'lanczos3-linear-float32'
+    sampling: 'full-master-reference' | typeof FINE_ART_PREVIEW_VERSION
+    sourceLevel: { width: number, height: number }
   }
   fonts: FineArtFontEvidence[]
   libraries: Record<string, string>
@@ -120,6 +129,7 @@ export interface FineArtRenderResult {
   manifest: FineArtRenderManifest
   /** Kept outside the reproducibility manifest. */
   elapsedMs: number
+  cacheHit?: boolean
 }
 
 export interface FineArtExportResult {
@@ -132,6 +142,54 @@ export interface FineArtExportResult {
 }
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value))
+// Reuse upstream's bounded worker-local LRU for completed material rasters.
+// Panning a fixed crop does not require repainting identical paper and mat.
+const materialPreviewCache = new PreviewCache(96 * 1024 ** 2)
+
+async function cachedMaterialRaster(
+  interactive: boolean,
+  ...args: Parameters<typeof materialRaster>
+) {
+  if (!interactive)
+    return materialRaster(...args)
+  const [path, width, height, layout, layers, session, background] = args
+  const key = sha256(stableFineArtJson({
+    version: FINE_ART_RENDERER_VERSION,
+    width,
+    height,
+    extent: { widthMm: layout.widthMm, heightMm: layout.heightMm },
+    layers,
+    color: session.evidence,
+    background,
+  }))
+  let created = false
+  const bytes = await materialPreviewCache.get(key, async () => {
+    await materialRaster(...args)
+    created = true
+    return readFile(path)
+  })
+  if (!created)
+    await writeFile(path, bytes, { flag: 'wx' })
+}
+
+/** Copy only the needed float pixels. No native decode of preceding rows. */
+async function copyLinearRegion(input: string, output: string, rect: { left: number, top: number, width: number, height: number }) {
+  const reader = await openFineArtTiff(input, { depth: 'float' })
+  let writer: Awaited<ReturnType<typeof createFineArtTiffWriter>> | undefined
+  try {
+    writer = await createFineArtTiffWriter(output, { ...rect, channels: reader.channels, depth: 'float' })
+    const rows = Math.max(1, Math.floor(FINE_ART_STRIP_PIXELS / rect.width))
+    for (let y = 0; y < rect.height; y += rows) {
+      await writer.write(await reader.readRegion({ ...rect, top: rect.top + y, height: Math.min(rows, rect.height - y) }))
+    }
+    await writer.close()
+  }
+  catch (error) {
+    await writer?.close(false)
+    throw error
+  }
+  finally { await reader.close() }
+}
 
 function pixelRect(rect: FineArtRect, scaleX: number, scaleY: number) {
   const left = Math.round(rect.x * scaleX)
@@ -339,8 +397,10 @@ async function photoRaster(
   workspace: string,
   width: number,
   height: number,
+  sourceOwned = true,
 ) {
   let input = sourcePath
+  let inputOwned = sourceOwned
   if (document.crop.rotation % 360) {
     const original = await sharp(sourcePath, { ignoreIcc: true }).metadata()
     const expanded = expandedImageSize(original, document.crop.rotation)
@@ -361,17 +421,22 @@ async function photoRaster(
       })
       .tiff({ compression: 'none' })
       .toFile(input)
-    await rm(sourcePath, { force: true })
+    if (inputOwned)
+      await rm(sourcePath, { force: true })
+    inputOwned = true
   }
-  if (document.crop.flipX || document.crop.flipY) {
+  const flipRegion = document.crop.rotation % 360 === 0
+  if (!flipRegion && (document.crop.flipX || document.crop.flipY)) {
     const flipped = join(workspace, 'photo-flipped.tiff')
     await fineArtNative(input)
       .flop(document.crop.flipX)
       .flip(document.crop.flipY)
       .tiff({ compression: 'none' })
       .toFile(flipped)
-    await rm(input, { force: true })
+    if (inputOwned)
+      await rm(input, { force: true })
     input = flipped
+    inputOwned = true
   }
   const actual = await sharp(input, { ignoreIcc: true }).metadata()
   const crop = document.crop.rect
@@ -392,8 +457,22 @@ async function photoRaster(
     Math.max(top + 1, Math.round((crop.y + crop.height) * actual.height)),
   )
   const output = join(workspace, 'photo-sized.tiff')
-  await fineArtNative(input)
-    .extract({ left, top, width: right - left, height: bottom - top })
+  const rectangle = {
+    left: flipRegion && document.crop.flipX ? actual.width - right : left,
+    top: flipRegion && document.crop.flipY ? actual.height - bottom : top,
+    width: right - left,
+    height: bottom - top,
+  }
+  const wholeImage = rectangle.left === 0 && rectangle.top === 0 && rectangle.width === actual.width && rectangle.height === actual.height
+  const region = wholeImage ? input : join(workspace, 'photo-region.tiff')
+  if (!wholeImage) {
+    await copyLinearRegion(input, region, rectangle)
+    if (inputOwned)
+      await rm(input, { force: true })
+  }
+  await fineArtNative(region)
+    .flop(flipRegion && document.crop.flipX)
+    .flip(flipRegion && document.crop.flipY)
     .resize(width, height, {
       fit: 'fill',
       kernel: 'lanczos3',
@@ -401,7 +480,8 @@ async function photoRaster(
     })
     .tiff({ compression: 'none' })
     .toFile(output)
-  await rm(input, { force: true })
+  if (!wholeImage || inputOwned)
+    await rm(region, { force: true })
   const rotation: FineArtTransformEvidence['rotation']
     = document.crop.rotation % 360 === 0
       ? 'none'
@@ -435,21 +515,6 @@ async function composeLinearScene(
   width: number,
   height: number,
 ) {
-  const layers = await Promise.all(
-    overlays.map(async layer => ({
-      ...layer,
-      metadata: await sharp(layer.input, { ignoreIcc: true }).metadata(),
-    })),
-  )
-  for (const layer of layers) {
-    if (
-      layer.metadata.space !== 'scrgb'
-      || layer.metadata.depth !== 'float'
-      || ![3, 4].includes(layer.metadata.channels)
-    ) {
-      throw new Error('Every Fine Art layer must contain linear float RGB(A)')
-    }
-  }
   const writer = await createFineArtTiffWriter(outputPath, {
     width,
     height,
@@ -457,14 +522,20 @@ async function composeLinearScene(
     depth: 'float',
   })
   const rows = Math.max(1, Math.floor(FINE_ART_STRIP_PIXELS / width))
+  const readers: Awaited<ReturnType<typeof openFineArtTiff>>[] = []
   try {
+    const base = await openFineArtTiff(basePath, { width, height, channels: 3, depth: 'float' })
+    readers.push(base)
+    const layers = []
+    for (const overlay of overlays) {
+      const reader = await openFineArtTiff(overlay.input, { depth: 'float' })
+      readers.push(reader)
+      layers.push({ ...overlay, reader, metadata: reader })
+    }
     for (let top = 0; top < height; top += rows) {
       const rowCount = Math.min(rows, height - top)
       const pixels = viewFloat(
-        await fineArtNative(basePath)
-          .extract({ left: 0, top, width, height: rowCount })
-          .raw({ depth: 'float' })
-          .toBuffer(),
+        await base.readRegion({ left: 0, top, width, height: rowCount }),
       )
       for (const layer of layers) {
         const left = Math.max(0, layer.left)
@@ -479,15 +550,12 @@ async function composeLinearScene(
         const overlayWidth = right - left
         const channels = layer.metadata.channels
         const source = viewFloat(
-          await fineArtNative(layer.input)
-            .extract({
-              left: left - layer.left,
-              top: firstRow - layer.top,
-              width: overlayWidth,
-              height: lastRow - firstRow,
-            })
-            .raw({ depth: 'float' })
-            .toBuffer(),
+          await layer.reader.readRegion({
+            left: left - layer.left,
+            top: firstRow - layer.top,
+            width: overlayWidth,
+            height: lastRow - firstRow,
+          }),
         )
         for (let row = firstRow; row < lastRow; row++) {
           for (let x = left; x < right; x++) {
@@ -514,6 +582,9 @@ async function composeLinearScene(
   catch (error) {
     await writer.close(false)
     throw error
+  }
+  finally {
+    await Promise.all(readers.map(reader => reader.close()))
   }
 }
 
@@ -779,6 +850,8 @@ async function captionRaster(
   workspace: string,
   session: FineArtColorSession,
   hexColor: string,
+  scaleX = 1,
+  scaleY = 1,
 ) {
   const { mask } = caption
   const color = session.color(hexColor)
@@ -804,10 +877,20 @@ async function captionRaster(
     await writer.close(false)
     throw error
   }
+  let input = path
+  const left = Math.round(caption.left * scaleX)
+  const top = Math.round(caption.top * scaleY)
+  if (scaleX !== 1 || scaleY !== 1) {
+    input = join(workspace, 'caption-preview.tiff')
+    const width = Math.max(1, Math.round((caption.left + mask.info.width) * scaleX) - left)
+    const height = Math.max(1, Math.round((caption.top + mask.info.height) * scaleY) - top)
+    await fineArtNative(path).resize(width, height, { fit: 'fill', kernel: 'lanczos3', fastShrinkOnLoad: false }).tiff({ compression: 'none' }).toFile(input)
+    await rm(path, { force: true })
+  }
   return {
-    input: path,
-    left: caption.left,
-    top: caption.top,
+    input,
+    left,
+    top,
     fonts: caption.fonts,
   }
 }
@@ -817,6 +900,7 @@ async function renderMaster(
   assetPath: string,
   workspace: string,
   resources: string,
+  preview?: { maxSize: number, cacheRoot?: string },
 ) {
   // Cheap header/layout/font checks precede decoding and converting a 160 MP
   // source. The real decoder validates and rehashes the source afterwards.
@@ -826,24 +910,27 @@ async function renderMaster(
     failOn: 'error',
   }).metadata()
   const layout = calculateFineArtLayout(document, header.autoOrient)
-  const width = Math.max(
+  const fullWidth = Math.max(
     1,
     Math.round((layout.widthMm * document.output.dpi) / 25.4),
   )
-  const height = Math.max(
+  const fullHeight = Math.max(
     1,
     Math.round((layout.heightMm * document.output.dpi) / 25.4),
   )
   if (
-    !Number.isSafeInteger(width * height)
-    || width * height > FINE_ART_OUTPUT_PIXELS
-    || width > FINE_ART_MAX_SIDE
-    || height > FINE_ART_MAX_SIDE
+    !Number.isSafeInteger(fullWidth * fullHeight)
+    || fullWidth * fullHeight > FINE_ART_OUTPUT_PIXELS
+    || fullWidth > FINE_ART_MAX_SIDE
+    || fullHeight > FINE_ART_MAX_SIDE
   ) {
     throw new Error(
       'Fine Art output exceeds the 100 megapixel / 65535 pixel raster budget; reduce physical size or PPI',
     )
   }
+  const factor = preview ? Math.min(1, preview.maxSize / Math.max(fullWidth, fullHeight)) : 1
+  const width = Math.max(1, Math.round(fullWidth * factor))
+  const height = Math.max(1, Math.round(fullHeight * factor))
   const expanded = expandedImageSize(header.autoOrient, document.crop.rotation)
   if (
     Math.ceil(expanded.width) * Math.ceil(expanded.height)
@@ -881,16 +968,25 @@ async function renderMaster(
     photoFloatBytes + canvasPixels * (plan.afterImage.length ? 40 : 24),
     canvasPixels * 24,
   )
-  await ensureFineArtDiskSpace(workspace, estimatedPeak)
+  await ensureFineArtDiskSpace(workspace, preview ? canvasPixels * 64 : estimatedPeak)
   const preparedCaption = await prepareCaption(
     document,
     layout,
     resources,
-    scaleX,
-    scaleY,
+    fullWidth / layout.widthMm,
+    fullHeight / layout.heightMm,
     warnings,
   )
-  const prepared = await prepareFineArtSource(
+  const cached = preview
+    ? await prepareFineArtPreviewSource(
+        assetPath,
+        document.color,
+        document.output.profile,
+        workspace,
+        preview.cacheRoot,
+      )
+    : undefined
+  const prepared = cached ?? await prepareFineArtSource(
     assetPath,
     document.color,
     document.output.profile,
@@ -906,14 +1002,24 @@ async function renderMaster(
     if (!prepared.source.tagged)
       warnings.push('Untagged source was explicitly interpreted as sRGB')
     const base = join(workspace, 'material-base.tiff')
+    const sourceLevel = cached && factor < 1
+      ? chooseFineArtPreviewLevel(cached.levels, document.crop, image.width, image.height)
+      : { path: prepared.linearPath, width: prepared.source.width, height: prepared.source.height, undersampled: false }
+    if (sourceLevel.undersampled) {
+      warnings.push(document.crop.rotation % 360 && sourceLevel.width < prepared.source.width
+        ? '旋转的流畅预览已达到 4096 px 缓存层级；请用校验预览检查深度裁切的原图细节。'
+        : '当前裁切的原始像素少于预览像素，图像将被放大；校验预览无法增加原图细节。')
+    }
     const photo = await photoRaster(
       document,
-      prepared.linearPath,
+      sourceLevel.path,
       workspace,
       image.width,
       image.height,
+      !cached,
     )
-    await materialRaster(
+    await cachedMaterialRaster(
+      !!preview,
       base,
       width,
       height,
@@ -927,7 +1033,8 @@ async function renderMaster(
     ]
     if (plan.afterImage.length) {
       const upper = join(workspace, 'material-upper.tiff')
-      await materialRaster(
+      await cachedMaterialRaster(
+        !!preview,
         upper,
         width,
         height,
@@ -943,6 +1050,8 @@ async function renderMaster(
           workspace,
           prepared.session,
           document.caption.color,
+          width / fullWidth,
+          height / fullHeight,
         )
       : null
     if (caption) {
@@ -966,6 +1075,11 @@ async function renderMaster(
       path,
       width,
       height,
+      fullWidth,
+      fullHeight,
+      sourceLevel: { width: sourceLevel.width, height: sourceLevel.height },
+      cacheHit: cached?.cacheHit,
+      release: cached?.release,
       layout,
       warnings,
       fonts: caption?.fonts ?? [],
@@ -974,6 +1088,7 @@ async function renderMaster(
   }
   catch (error) {
     prepared.session.close()
+    await cached?.release()
     throw error
   }
 }
@@ -986,6 +1101,9 @@ async function performRender(
 ) {
   const started = performance.now()
   const document = validateFineArtDocument(structuredClone(documentValue))
+  if (options.previewQuality !== undefined && !['interactive', 'reference'].includes(options.previewQuality))
+    throw new Error('Invalid Fine Art preview quality')
+  const interactive = !destination && options.previewQuality === 'interactive'
   if (destination && resolve(destination) === resolve(assetPath)) {
     throw new Error(
       'The original image cannot be used as the output destination',
@@ -1005,6 +1123,7 @@ async function performRender(
   }
   const workspace = await createFineArtWorkspace(options.scratchDir)
   let session: FineArtColorSession | undefined
+  let releaseSource: (() => Promise<void>) | undefined
   let temporaryOutput: string | undefined
   try {
     const master = await renderMaster(
@@ -1012,8 +1131,10 @@ async function performRender(
       assetPath,
       workspace,
       options.resources ?? join(process.cwd(), 'resources'),
+      interactive ? { maxSize: options.maxSize ?? FINE_ART_PREVIEW_EDGE, cacheRoot: options.previewCacheRoot } : undefined,
     )
     session = master.session
+    releaseSource = master.release
     const maximum = destination
       ? undefined
       : (options.maxSize ?? FINE_ART_PREVIEW_EDGE)
@@ -1080,7 +1201,10 @@ async function performRender(
     }
     // Rehash the original after rendering; no acknowledged export can quietly
     // refer to a source file modified halfway through the job.
-    if ((await hashFineArtFile(assetPath)) !== master.source.sourceSha256) {
+    const sourceSha = interactive
+      ? (await inspectFineArtPreviewSource(assetPath)).sourceSha256
+      : await hashFineArtFile(assetPath)
+    if (sourceSha !== master.source.sourceSha256) {
       throw new Error(
         'Source image changed during rendering; output was not committed',
       )
@@ -1098,14 +1222,16 @@ async function performRender(
       transform: master.transform,
       raster: {
         role: destination ? 'export' : 'preview',
-        fullWidth: master.width,
-        fullHeight: master.height,
+        fullWidth: master.fullWidth,
+        fullHeight: master.fullHeight,
         width,
         height,
         format: output.format,
         depth: output.depth,
         dpi: document.output.dpi,
         resampling: 'lanczos3-linear-float32',
+        sampling: interactive ? FINE_ART_PREVIEW_VERSION : 'full-master-reference',
+        sourceLevel: master.sourceLevel,
       },
       fonts: master.fonts,
       libraries: { ...sharp.versions },
@@ -1133,6 +1259,7 @@ async function performRender(
       warnings: master.warnings,
       manifest,
       elapsedMs: performance.now() - started,
+      cacheHit: master.cacheHit,
     }
     if (destination) {
       await rename(temporaryOutput, destination)
@@ -1143,6 +1270,7 @@ async function performRender(
   }
   finally {
     session?.close()
+    await releaseSource?.()
     if (temporaryOutput && destination)
       await rm(temporaryOutput, { force: true })
     await rm(workspace, { recursive: true, force: true })

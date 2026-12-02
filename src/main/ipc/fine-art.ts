@@ -63,11 +63,13 @@ export function registerFineArtHandlers(
     return { photos, errors }
   })
 
-  handle('fine-art:preview', async (value: unknown, photoId: unknown, maxSize: unknown = 1600): Promise<FineArtPreview> => {
+  handle('fine-art:preview', async (value: unknown, photoId: unknown, maxSize: unknown = 1600, quality: unknown = 'interactive'): Promise<FineArtPreview> => {
     const document = validateFineArtDocument(value)
     const asset = source(photoId)
     if (typeof maxSize !== 'number' || !Number.isFinite(maxSize))
       throw new Error('无效的预览尺寸。')
+    if (quality !== 'interactive' && quality !== 'reference')
+      throw new Error('无效的预览精度。')
     await mkdir(scratchRoot, { recursive: true })
     const scratchDir = await mkdtemp(path.join(scratchRoot, 'poliframe-fa-preview-'))
     try {
@@ -78,6 +80,8 @@ export function registerFineArtHandlers(
         resources,
         scratchDir,
         maxSize: Math.round(Math.max(256, Math.min(1600, maxSize))),
+        previewQuality: quality,
+        cacheRoot: path.join(scratchRoot, 'sources'),
       })
     }
     finally { await rm(scratchDir, { recursive: true, force: true }) }

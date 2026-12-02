@@ -1,6 +1,6 @@
 # Poliframe Fine Art
 
-用于胶片、大画幅和高像素摄影的本地数字装裱工作台。[本 fork 仓库](https://github.com/mochgolf/poliframe-gallery)基于 [Anton Reshetov 的 Poliframe](https://github.com/antonreshetov/poliframe) 开发，遵循 **AGPL-3.0-only**。这是 `1.1.0-alpha.1` 初始版本。
+用于胶片、大画幅和高像素摄影的本地数字装裱工作台。[本 fork 仓库](https://github.com/mochgolf/poliframe-gallery)基于 [Anton Reshetov 的 Poliframe](https://github.com/antonreshetov/poliframe) 开发，遵循 **AGPL-3.0-only**。当前开发版为 `1.1.0-alpha.2`，位于 `feat/art-matting-v1` 分支。
 
 原版介绍和作者信息保留在 [README.upstream.md](README.upstream.md)。本分支从 upstream `a050ae6a919f0814b2852dbd4c5142a80a672c7d` 开始。请不要将 Fine Art 的问题提交给原版维护者。
 
@@ -11,20 +11,22 @@
 - 窗口卡纸、纸面排版、悬浮装裱；棉质哑光、钡地、RC 纸面预设，暖白/冷白/中性白/炭灰卡纸，黑色细金属框和木框。程序化表面以物理尺寸和固定随机种子定义。
 - 展示、印刷与实体规划分别输出。印刷移除模拟框体、纸纹、投影和卡纸遮挡；规划输出毫米坐标 JSON。
 - 独立手动摄影元数据、可选说明文字、固定分发的中英文字体；默认关闭标题，保持作品优先。
+- 相机与镜头预设库：内置起点、自定义保存/更新/删除、跨会话复用。应用时选择要写入的字段，保留实际曝光参数；工程保存独立的已解析文字。
+- 100MP RGB16 的后台导入、无界线性浮点多分辨率缓存、直接分块读写及视口预览；裁切拖动按动画帧更新，松手后提交一次原生渲染。
 - 不改原图，80 步撤销重做、未保存提醒、便携工程、原图 SHA-256 校验、可取消的工作线程导出。
 - 显式 ICC → D50 XYZ → 无界线性 RGB float32 → ICC 输出；Little CMS 由固定 WASM 包离线运行。预览与输出共用原生布局、字体和材料代码。
 - RGB8 / RGB16 JPEG、PNG、TIFF、WebP 输入；JPEG8、PNG8/16、TIFF16 输出；sRGB / Display P3 ICC；每个输出附带 `.render.json`。
 
 ## 运行
 
-Linux x64 已生成 AppImage 测试包。下载后赋予执行权限即可运行：
+本轮交付开发分支源码，可克隆此分支后运行或制作平台包：
 
 ```sh
-chmod +x poliframe-fine-art-1.1.0-alpha.1-linux-x86_64.AppImage
-./poliframe-fine-art-1.1.0-alpha.1-linux-x86_64.AppImage
+git clone --branch feat/art-matting-v1 https://github.com/mochgolf/poliframe-gallery.git
+cd poliframe-gallery
 ```
 
-已实测打包后的 Linux 应用本体；尚未在其他 Linux 桌面验证 AppImage 的 FUSE 挂载与桌面集成。Windows/macOS 构建配置与验证工作流已保留，但没有在这些平台运行本版。
+之前提供的 `alpha.1` Linux AppImage 不包含这次更新。此分支的构建、原生渲染与 UI 验证记录见文末链接；跨平台 CI 与实际桌面验收分别记录。
 
 需要 **Node.js 24.14 或更新的 24.x / pnpm 10.29.2**。开发依赖首次安装需要联网；已打包应用的核心功能离线运行。
 
@@ -70,6 +72,25 @@ node build/main/fine-art-cli.js plan --project work.pfart.json --output frame.pl
 
 原照片的真实片边由默认完整裁切保留。选择严格 8×10 比例或设置超过纸边的卡纸覆盖量可能遮住真实片边，界面会提醒。第一版不进行自动去片边或伪造片齿。
 
+## 器材库
+
+在“文字”页签中打开相机/镜头预设。选择内置起点或“从当前摄影信息新建”，填写实际器材名称后保存自定义预设；以后导入另一张照片即可重复应用。相机名称与拍摄画幅分别勾选，镜头的焦距和最大光圈可选择附加为说明。最大光圈不会写入照片的实际拍摄光圈。预设的画幅说明也不会自动裁切照片。
+
+自定义器材保存在应用数据目录 `FineArtGear/gear-v1.json`，关闭并重新打开应用后仍在。保存采用版本校验与原子替换；损坏的库会报错并保留原文件。已应用的器材文字写入工程，因此移动工程、删除或修改预设都不会回溯修改已保存作品。可保存最多 200 个自定义器材；内置预设可以另存副本。第一版不提供跨设备自动同步。
+
+## 大图预览与缓存
+
+预览工具栏提供两种精度：
+
+- **流畅预览**：默认编辑模式。原图 RGB16 先通过固定 ICC 管线进入无界 float32，再建立 1024、2048、4096 边长的线性缓存和完整线性源。按视口与裁切范围选择层级，未旋转的深度裁切直接读取所需原始区域。文字在最终 PPI 下排版后缩小，物理布局和材质参数保持一致。
+- **校验预览**：按最终 PPI 渲染完整栅格后缩小，用于检查细线、材质与深度裁切。它耗时更长。两种预览的采样方式写入渲染记录；流畅预览不承诺与完整栅格缩小逐像素相等。
+
+最终导出始终重新校验并处理原始高位深文件，不使用低分辨率代理。源文件内容、ICC、转换意图、黑点补偿、WASM 或原生库版本变化都会使对应缓存失效。应用重启后的缓存首次读取验证内容校验和，单次会话内再用文件身份与修改时间检查。
+
+源缓存默认上限 **4 GiB**，按最近使用时间回收，正在使用的条目不会被删除。首次导入 100MP 图像需要构建缓存，后续预览、裁切和重新打开可复用它；实际测量分开记录。预览过程使用有限大小的像素条带，不将 100MP 的 float32 原图传给浏览器。旋转后极深裁切的流畅预览限制在 4096 层级，界面会提示改用校验预览。
+
+默认缓存与临时文件位于应用数据目录 `FineArtCache`；可用 `POLIFRAME_SCRATCH_DIR` 选择本地 SSD 上空间充足的目录。缓存上限只计算持久源缓存，临时转换还需要数 GB 余量。退出应用后可以删除 `FineArtCache/sources` 释放源缓存；下次使用时自动重建。不要删除工程的 `.assets` 文件夹。
+
 ## 当前边界
 
 - 输入预算 160 MP / 2 GiB，输出预算 100 MP；这是拒绝过量分配的工程边界，不是对所有硬件的实时性能承诺。高分辨率处理使用临时磁盘，需留出数 GB 空间。桌面默认使用应用数据目录的 `FineArtCache`；可用 `POLIFRAME_SCRATCH_DIR` 指定有足够空间的磁盘目录。
@@ -79,9 +100,9 @@ node build/main/fine-art-cli.js plan --project work.pfart.json --output frame.pl
 - 纸面与框体是克制的程序化视觉预设，并非指定品牌纸张的光谱或 BRDF 仿真。印刷不会烘焙这些展示效果。
 - 固定字体及明确的 CJK fallback；暂不开放任意系统字体导入、多个独立文字块或复杂出版物排版。
 - 单图工程；批量可通过 CLI 脚本调用同一渲染核心，尚未提供队列 UI 或 MCP。
-- 大图预览优先与终稿一致；本版尚未完成源解码缓存与分块交互预览优化。
+- 首次大图解码/ICC 转换与完整精度校验仍需等待；流畅预览是共享原生核心的降采样模式。当前为二维分块与多分辨率处理，没有引入 GPU 或完整 3D 材质管线。
 
-技术依据、管线说明与验证记录见 [FINE_ART_ARCHITECTURE.md](FINE_ART_ARCHITECTURE.md) 和 [FINE_ART_VALIDATION.md](FINE_ART_VALIDATION.md)。
+技术依据、管线说明与早期验证记录见 [FINE_ART_ARCHITECTURE.md](FINE_ART_ARCHITECTURE.md) 和 [FINE_ART_VALIDATION.md](FINE_ART_VALIDATION.md)。本轮测量、回归与复现方式见 [FINE_ART_PERFORMANCE.md](FINE_ART_PERFORMANCE.md)。
 
 ## 授权与来源
 

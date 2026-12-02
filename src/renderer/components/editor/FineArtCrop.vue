@@ -112,7 +112,9 @@ function drag(event: PointerEvent, handle = '') {
   dragging.value = true
   target.setPointerCapture(event.pointerId)
 
-  const move = (ev: PointerEvent) => {
+  let frame = 0
+  let latest: { clientX: number, clientY: number } | undefined
+  const applyMove = (ev: { clientX: number, clientY: number }) => {
     const dx = (ev.clientX - x) / bounds.width
     const dy = (ev.clientY - y) / bounds.height
     if (!handle) {
@@ -137,7 +139,24 @@ function drag(event: PointerEvent, handle = '') {
     }
     update({ rect: clampCrop({ x: left ? anchorX - width : anchorX, y: top ? anchorY - height : anchorY, width, height }) })
   }
+  const move = (ev: PointerEvent) => {
+    latest = { clientX: ev.clientX, clientY: ev.clientY }
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        if (latest)
+          applyMove(latest)
+        latest = undefined
+      })
+    }
+  }
   const end = () => {
+    if (frame)
+      cancelAnimationFrame(frame)
+    frame = 0
+    if (latest)
+      applyMove(latest)
+    latest = undefined
     target.removeEventListener('pointermove', move)
     target.removeEventListener('pointerup', end)
     target.removeEventListener('pointercancel', end)
@@ -163,7 +182,10 @@ function nudge(event: KeyboardEvent) {
   update({ rect: moveCrop(props.modelValue.rect, step[0] * distance / box.value.width, step[1] * distance / box.value.height) })
 }
 
-onUnmounted(() => stopDrag?.())
+onUnmounted(() => {
+  stopDrag?.()
+  emit('interactionEnd')
+})
 </script>
 
 <template>
@@ -329,6 +351,9 @@ onUnmounted(() => stopDrag?.())
       @pointerdown="emit('interactionStart')"
       @input="setRotation(Number(($event.target as HTMLInputElement).value))"
       @change="emit('interactionEnd')"
+      @pointerup="emit('interactionEnd')"
+      @lostpointercapture="emit('interactionEnd')"
+      @blur="emit('interactionEnd')"
       @pointercancel="emit('interactionEnd')"
     >
     <div class="crop-actions">

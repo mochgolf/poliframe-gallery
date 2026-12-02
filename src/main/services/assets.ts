@@ -1,4 +1,5 @@
 import type { Photo } from '../../shared/contracts'
+import type { FineArtSourceInfo } from '../imaging/fine-art-color'
 import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -14,7 +15,10 @@ export class AssetRegistry {
   private pendingImports = 0
   private readonly assets = new Map<string, Asset>()
 
-  constructor(private readonly fineArtScratchRoot?: string) {}
+  constructor(
+    private readonly fineArtScratchRoot?: string,
+    private readonly fineArtImporter?: (file: string, policy: 'reject' | 'assume-srgb') => Promise<{ info: FineArtSourceInfo, thumbnail: string }>,
+  ) {}
 
   async importFineArt(file: string, policy: 'reject' | 'assume-srgb' = 'reject'): Promise<Photo> {
     if (typeof file !== 'string' || !path.isAbsolute(file) || file.includes('\0'))
@@ -26,17 +30,18 @@ export class AssetRegistry {
       throw new Error('图像池已满，请先移除不使用的图像。')
     this.pendingImports++
     try {
-      const info = await inspectFineArtSource(file)
+      const prepared = this.fineArtImporter ? await this.fineArtImporter(file, policy) : undefined
+      const info = prepared?.info ?? await inspectFineArtSource(file)
       if (!info.tagged && policy === 'reject')
         throw new Error('原图没有嵌入 ICC。请给原图指定正确的配置文件，或明确选择「假定 sRGB」后重新导入。')
-      const thumbnail = await renderSourcePreview(file, policy, 1200, this.fineArtScratchRoot)
+      const thumbnail = prepared?.thumbnail ?? `data:image/png;base64,${(await renderSourcePreview(file, policy, 1200, this.fineArtScratchRoot)).toString('base64')}`
       const asset: Asset = {
         id: randomUUID(),
         path: file,
         name: path.basename(file),
         width: info.width,
         height: info.height,
-        thumbnail: `data:image/png;base64,${thumbnail.toString('base64')}`,
+        thumbnail,
         exif: {},
         color: {
           depth: info.depth,

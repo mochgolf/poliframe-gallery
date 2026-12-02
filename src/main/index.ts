@@ -1,11 +1,15 @@
 import type { IpcMainInvokeEvent } from 'electron'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
+import { cleanupFineArtCacheOwner } from './imaging/fine-art-cache'
 import { registerFineArtHandlers } from './ipc/fine-art'
+import { registerFineArtGearHandlers } from './ipc/fine-art-gear'
 import { registerImageHandlers } from './ipc/images'
 import { AssetRegistry } from './services/assets'
+import { FineArtGearStore } from './services/fine-art-gear'
 import { PresetStore } from './services/presets'
 import { RenderJobs } from './services/render-jobs'
 import { SupporterService } from './services/supporter'
@@ -23,9 +27,17 @@ let supporter: SupporterService
 const scratchRoot = process.env.POLIFRAME_SCRATCH_DIR
   ? path.resolve(process.env.POLIFRAME_SCRATCH_DIR)
   : path.join(app.getPath('userData'), 'FineArtCache')
-const assets = new AssetRegistry(scratchRoot)
 const jobs = new RenderJobs()
-const fineArtJobs = new RenderJobs(path.join(__dirname, 'imaging/fine-art-worker.js'), 600_000)
+const fineArtJobs = new RenderJobs(path.join(__dirname, 'imaging/fine-art-worker.js'), 600_000, threadId => cleanupFineArtCacheOwner(path.join(scratchRoot, 'sources'), { pid: process.pid, threadId }))
+const assets = new AssetRegistry(scratchRoot, async (sourceFile, policy) => {
+  await mkdir(scratchRoot, { recursive: true })
+  const scratchDir = await mkdtemp(path.join(scratchRoot, 'poliframe-fa-import-'))
+  try {
+    return await fineArtJobs.request('import', { sourceFile, policy, cacheRoot: scratchRoot, scratchDir })
+  }
+  finally { await rm(scratchDir, { recursive: true, force: true }) }
+})
+const fineArtGear = new FineArtGearStore(path.join(app.getPath('userData'), 'FineArtGear'))
 const presets = new PresetStore(path.join(app.getPath('userData'), 'Presets'), assets)
 const resources = app.isPackaged
   ? path.join(process.resourcesPath, 'resources')
@@ -46,6 +58,7 @@ function handle(channel: string, fn: (...args: any[]) => unknown) {
   })
 }
 const fineArtHandlers = registerFineArtHandlers(handle, { getWindow: () => mainWindow, assets, jobs: fineArtJobs, resources, scratchRoot })
+registerFineArtGearHandlers(handle, fineArtGear)
 const legacyHandlers = registerImageHandlers(handle, { getWindow: () => mainWindow, assets, jobs, resources })
 handle('presets:list', () => presets.list())
 handle('presets:save', preset => presets.save(preset))
@@ -145,6 +158,7 @@ app.on('will-quit', (event) => {
     fineArtHandlers.invalidateExports(),
     jobs.close(),
     fineArtJobs.close(),
+    fineArtGear.close(),
     assets.metadata.close(),
     presets.close(),
   ]).then(() => app.quit())

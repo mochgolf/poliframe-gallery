@@ -53,7 +53,7 @@ function setup() {
   const api = {
     fineArt: {
       importImage: vi.fn(async (_paths?: string[], _policy?: 'reject' | 'assume-srgb') => ({ photos: [source], errors: [] as string[] })),
-      preview: vi.fn(async (document: FineArtDocument, _photoId: string, _size?: number) => nativeResult(document)),
+      preview: vi.fn(async (document: FineArtDocument, _photoId: string, _size?: number, quality?: 'interactive' | 'reference'): Promise<FineArtPreview> => ({ ...nativeResult(document), quality })),
       saveProject: vi.fn(async (_document: FineArtDocument, _photoId: string): Promise<{ status: 'saved' | 'cancelled', path?: string }> => ({ status: 'saved', path: '/projects/example.poliframe.json' })),
       openProject: vi.fn(async (): Promise<{ status: 'opened' | 'cancelled', document?: FineArtDocument, photo?: Photo, path?: string }> => ({ status: 'cancelled' })),
       export: vi.fn(async (_document: FineArtDocument, _photoId: string): Promise<{ status: 'saved' | 'cancelled', path?: string }> => ({ status: 'saved', path: '/exports/example.tiff' })),
@@ -141,6 +141,52 @@ it('serializes native preview requests and refuses a stale result after newer ed
   expect(editor.preview?.dataUrl).toBe(`data:,test-revision-${latest.revision}`)
   expect(editor.previewCurrent).toBe(true)
   expect(editor.rendering).toBe(false)
+})
+
+it('keeps a long crop gesture interactive and submits only the final native preview', async () => {
+  const { editor, api } = setup()
+  editor.requestImport()
+  await settle()
+  await vi.advanceTimersByTimeAsync(200)
+  expect(api.fineArt.preview).toHaveBeenCalledTimes(1)
+  editor.beginInteraction()
+  for (let step = 1; step <= 20; step++) {
+    editor.update((doc) => {
+      doc.crop.rect = { x: step / 100, y: 0.1, width: 0.7, height: 0.7 }
+    })
+    await settle()
+    await vi.advanceTimersByTimeAsync(200)
+  }
+  expect(editor.interacting).toBe(true)
+  expect(api.fineArt.preview).toHaveBeenCalledTimes(1)
+  expect(editor.previewCurrent).toBe(false)
+  editor.endInteraction()
+  await settle()
+  await vi.advanceTimersByTimeAsync(200)
+  expect(editor.interacting).toBe(false)
+  expect(api.fineArt.preview).toHaveBeenCalledTimes(2)
+  expect(api.fineArt.preview.mock.lastCall?.[0].crop.rect.x).toBe(0.2)
+  expect(api.fineArt.preview.mock.lastCall?.[3]).toBe('interactive')
+  expect(editor.previewCurrent).toBe(true)
+})
+
+it('switches to reference sampling without changing project settings or accepting a stale quality', async () => {
+  const { editor, api } = setup()
+  const first = deferred<FineArtPreview>()
+  api.fineArt.preview.mockImplementationOnce(() => first.promise)
+  editor.requestImport()
+  await settle()
+  await vi.advanceTimersByTimeAsync(200)
+  const before = JSON.stringify(editor.document)
+  editor.previewQuality = 'reference'
+  await settle()
+  await vi.advanceTimersByTimeAsync(200)
+  first.resolve({ ...nativeResult(editor.document), quality: 'interactive' })
+  await settle()
+  expect(api.fineArt.preview.mock.lastCall?.[3]).toBe('reference')
+  expect(editor.preview?.quality).toBe('reference')
+  expect(editor.previewCurrent).toBe(true)
+  expect(JSON.stringify(editor.document)).toBe(before)
 })
 
 it('does not lose new edits during an asynchronous save or continue a replacement after a cancelled save', async () => {

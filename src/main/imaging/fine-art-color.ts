@@ -15,6 +15,7 @@ import { createRequire } from 'node:module'
 import { endianness, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
+import { openFineArtTiff } from './fine-art-tiff'
 
 /** Keep these independent of the legacy compositor's smaller limits. */
 export const FINE_ART_INPUT_PIXELS = 160_000_000
@@ -72,7 +73,7 @@ export interface FineArtSourceInfo {
   format: string
 }
 
-interface InspectedSource extends FineArtSourceInfo {
+export interface InspectedSource extends FineArtSourceInfo {
   icc: Buffer | null
 }
 
@@ -255,6 +256,35 @@ async function inspectSource(path: string): Promise<InspectedSource> {
     format: metadata.format,
     icc,
   }
+}
+
+// Interactive work may reuse a verified content identity while the file's
+// nanosecond identity is unchanged. Exports always hash and inspect afresh.
+// This cache is deliberately process-local; a restart verifies the bytes again.
+const inspectedPreviews = new Map<string, { stamp: string, value: InspectedSource }>()
+async function sourceStamp(path: string) {
+  const value = await stat(path, { bigint: true })
+  if (!value.isFile())
+    throw new Error('Fine Art input must be a regular file')
+  return `${value.dev}:${value.ino}:${value.size}:${value.mtimeNs}:${value.ctimeNs}`
+}
+
+export async function inspectFineArtPreviewSource(path: string): Promise<InspectedSource> {
+  const before = await sourceStamp(path)
+  const previous = inspectedPreviews.get(path)
+  if (previous?.stamp === before) {
+    inspectedPreviews.delete(path)
+    inspectedPreviews.set(path, previous)
+    return previous.value
+  }
+  const value = await inspectSource(path)
+  if (before !== await sourceStamp(path))
+    throw new Error('Source image changed while preparing its preview')
+  inspectedPreviews.delete(path)
+  inspectedPreviews.set(path, { stamp: before, value })
+  while (inspectedPreviews.size > 16)
+    inspectedPreviews.delete(inspectedPreviews.keys().next().value!)
+  return value
 }
 
 export async function inspectFineArtSource(
@@ -677,7 +707,13 @@ export async function createFineArtTiffWriter(
     }
   })
   const file = await open(path, 'wx')
-  await file.writeFile(header)
+  try {
+    await file.writeFile(header)
+  }
+  catch (error) {
+    await file.close().catch(() => {})
+    throw error
+  }
   let written = 0
   let closed = false
   return {
@@ -761,8 +797,9 @@ export async function prepareFineArtSource(
   settings: ColorSettings,
   output: OutputProfile,
   workspace: string,
+  previewInspected?: InspectedSource,
 ) {
-  const inspected = await inspectSource(path)
+  const inspected = previewInspected ?? await inspectSource(path)
   const { icc, ...source } = inspected
   await ensureFineArtDiskSpace(
     workspace,
@@ -785,26 +822,18 @@ export async function prepareFineArtSource(
       .toColourspace('rgb16')
       .tiff({ compression: 'none' })
       .toFile(encodedPath)
+    const reader = await openFineArtTiff(encodedPath, { ...source, depth: 'ushort' })
     const rows = Math.max(1, Math.floor(FINE_ART_STRIP_PIXELS / source.width))
-    const writer = await createFineArtTiffWriter(linearPath, {
-      ...source,
-      channels: 4,
-      depth: 'float',
-    })
+    let writer: Awaited<ReturnType<typeof createFineArtTiffWriter>> | undefined
     try {
+      writer = await createFineArtTiffWriter(linearPath, {
+        ...source,
+        channels: 4,
+        depth: 'float',
+      })
       for (let top = 0; top < source.height; top += rows) {
         const height = Math.min(rows, source.height - top)
-        const { data, info } = await sharp(encodedPath, {
-          ignoreIcc: true,
-          limitInputPixels: FINE_ART_INPUT_PIXELS,
-        })
-          .pipelineColourspace('rgb16')
-          .extract({ left: 0, top, width: source.width, height })
-          .toColourspace('rgb16')
-          .raw({ depth: 'ushort' })
-          .toBuffer({ resolveWithObject: true })
-        if (info.channels !== source.channels)
-          throw new Error('Decoded source channel count changed unexpectedly')
+        const data = await reader.readRegion({ left: 0, top, width: source.width, height })
         // A very wide single row may exceed the LCMS block; divide it again.
         const samples = view16(data)
         for (
@@ -844,8 +873,11 @@ export async function prepareFineArtSource(
       await writer.close()
     }
     catch (error) {
-      await writer.close(false)
+      await writer?.close(false)
       throw error
+    }
+    finally {
+      await reader.close()
     }
     await rm(encodedPath, { force: true })
     return { source, session, linearPath }
@@ -865,31 +897,22 @@ export async function encodeFineArtPixels(
   session: FineArtColorSession,
   flattenColor?: [number, number, number],
 ) {
-  const metadata = await sharp(linearPath, { ignoreIcc: true }).metadata()
-  if (
-    metadata.space !== 'scrgb'
-    || metadata.depth !== 'float'
-    || ![3, 4].includes(metadata.channels)
-  ) {
-    throw new Error('Fine Art working raster must be linear float32 RGB(A)')
-  }
-  const channels = metadata.channels as 3 | 4
-  const writer = await createFineArtTiffWriter(encodedPath, {
-    width,
-    height,
-    channels: 3,
-    depth: 'ushort',
-    icc: session.outputIcc,
-    dpi,
-  })
+  const reader = await openFineArtTiff(linearPath, { width, height, depth: 'float' })
+  const channels = reader.channels
+  let writer: Awaited<ReturnType<typeof createFineArtTiffWriter>> | undefined
   const pixelHash = createHash('sha256')
   try {
+    writer = await createFineArtTiffWriter(encodedPath, {
+      width,
+      height,
+      channels: 3,
+      depth: 'ushort',
+      icc: session.outputIcc,
+      dpi,
+    })
     const rows = Math.max(1, Math.floor(FINE_ART_STRIP_PIXELS / width))
     for (let top = 0; top < height; top += rows) {
-      const data = await fineArtNative(linearPath)
-        .extract({ left: 0, top, width, height: Math.min(rows, height - top) })
-        .raw({ depth: 'float' })
-        .toBuffer()
+      const data = await reader.readRegion({ left: 0, top, width, height: Math.min(rows, height - top) })
       const samples = viewFloat(data)
       for (
         let start = 0;
@@ -924,8 +947,11 @@ export async function encodeFineArtPixels(
     await writer.close()
   }
   catch (error) {
-    await writer.close(false)
+    await writer?.close(false)
     throw error
+  }
+  finally {
+    await reader.close()
   }
   return pixelHash.digest('hex')
 }
@@ -1074,22 +1100,25 @@ export async function hashFineArtDecodedPixels(
       .toColourspace('rgb16')
       .tiff({ compression: 'none' })
       .toFile(decodedPath)
-    for (let top = 0; top < metadata.height; top += rows) {
-      const data = await sharp(decodedPath, {
-        ignoreIcc: true,
-        limitInputPixels: FINE_ART_OUTPUT_PIXELS,
-      })
-        .pipelineColourspace('rgb16')
-        .extract({
+    const reader = await openFineArtTiff(decodedPath, {
+      width: metadata.width,
+      height: metadata.height,
+      channels: 3,
+      depth: 'ushort',
+    })
+    try {
+      for (let top = 0; top < metadata.height; top += rows) {
+        const data = await reader.readRegion({
           left: 0,
           top,
           width: metadata.width,
           height: Math.min(rows, metadata.height - top),
         })
-        .toColourspace('rgb16')
-        .raw({ depth: 'ushort' })
-        .toBuffer()
-      hash.update(data)
+        hash.update(data)
+      }
+    }
+    finally {
+      await reader.close()
     }
     return hash.digest('hex')
   }

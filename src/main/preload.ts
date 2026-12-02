@@ -3,8 +3,13 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
 const api: AppApi = {
   fineArt: {
+    gear: {
+      list: () => ipcRenderer.invoke('fine-art:gear:list'),
+      save: request => ipcRenderer.invoke('fine-art:gear:save', request),
+      remove: request => ipcRenderer.invoke('fine-art:gear:remove', request),
+    },
     importImage: (paths, policy) => ipcRenderer.invoke('fine-art:import', paths, policy),
-    preview: (document, photoId, maxSize) => ipcRenderer.invoke('fine-art:preview', document, photoId, maxSize),
+    preview: (document, photoId, maxSize, quality) => ipcRenderer.invoke('fine-art:preview', document, photoId, maxSize, quality),
     export: (document, photoId) => ipcRenderer.invoke('fine-art:export', document, photoId),
     cancelExport: () => ipcRenderer.invoke('fine-art:cancel'),
     saveProject: (document, photoId) => ipcRenderer.invoke('fine-art:save-project', document, photoId),

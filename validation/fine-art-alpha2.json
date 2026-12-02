@@ -1,0 +1,1850 @@
+{
+  "schemaVersion": 1,
+  "application": "poliframe-fine-art",
+  "version": "1.1.0-alpha.2",
+  "rendererVersion": "1.1.0",
+  "colorStrategy": "lcms-xyz-float-v2",
+  "date": "2026-12-02",
+  "measurementNotes": [
+    "Synthetic samples establish transport and performance, not real-photograph quality.",
+    "Cold means an empty application cache; the operating system file cache is not flushed.",
+    "Timings exclude test artifact writing. RSS is isolated per worker process.",
+    "Temporary and cache disk peaks are sampled every 250 ms; very short-lived peaks may be missed.",
+    "Cold import was measured in the first optimization snapshot with the same full-linear conversion/pyramid builder. The final run reused this cache; later optimizations affected scene rendering and full-region copying.",
+    "GUI measurements used headless offscreen Electron, not a physical desktop or calibrated display."
+  ],
+  "baseline": {
+    "renderer": "1.0.1",
+    "exportWallSeconds": 145.625,
+    "peakRssKiB": 840964,
+    "sampledTemporaryPeakBytes": 2237562880,
+    "branchStateBeforeThisChange": "fc08c7dcb29ddae950fac3a5e02b1860fcfd5622",
+    "actualBenchmarkFrozenAtUtc": "2026-12-02T10:01:42.176902+00:00",
+    "actualBenchmarkSourceHashes": {
+      "src/shared/fine-art.ts": "c87649c76798ee734e362f120daddf3761278737cad76a0a0de66324ab5e0caa",
+      "src/main/imaging/fine-art-color.ts": "e21082872fa4b4fcd6770b99dd6ffd2a576e3b1471897afd202aaa2092d00503",
+      "src/main/imaging/fine-art-renderer.ts": "8f31b910b8d60ec3acacab03b8201df4408f343f851f1b6907f0c51b9256ab8b",
+      "src/main/imaging/fine-art-materials.ts": "d1b25185700b2becf36dfc96974e292e48756d824d10b264054eacde896241ee",
+      "package.json": "d58b57d893e2b4616f49abdb21453475ff8afe731ddd9738e1ce78ea234b4161",
+      "pnpm-lock.yaml": "8f18ebab31bf6367b72c47086f781d7d8f0c3d5bf6f5352499ad64ab0bd8ec29"
+    },
+    "qualification": "The old capacity run used the frozen working compilation identified by these hashes before its later packaging/test-only publication. The branch-state SHA is a reference, not a claim that this original timing was executed at that exact commit."
+  },
+  "finalNative": {
+    "export": {
+      "name": "export",
+      "records": [
+        {
+          "stage": "reference-export-96dpi",
+          "elapsedMs": 29989.31843
+        }
+      ],
+      "startedAt": "2026-12-02T12:36:34.142Z",
+      "environment": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "logicalCpus": 9,
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "totalMemoryBytes": 10451402752,
+        "sharpConcurrency": 1,
+        "sharpVersions": {
+          "aom": "3.15.1",
+          "archive": "3.8.9",
+          "cairo": "1.18.6",
+          "cgif": "0.5.4",
+          "exif": "0.6.26",
+          "expat": "2.8.5",
+          "ffi": "3.8.0",
+          "fontconfig": "2.18.3",
+          "freetype": "2.14.3",
+          "fribidi": "1.0.17",
+          "glib": "2.90.0",
+          "harfbuzz": "14.5.0",
+          "heif": "1.23.5",
+          "highway": "1.4.0",
+          "imagequant": "2.4.1",
+          "lcms": "2.19.1",
+          "mozjpeg": "0826579",
+          "pango": "1.58.2",
+          "pixman": "0.46.4",
+          "png": "1.6.58",
+          "proxy-libintl": "0.5",
+          "rsvg": "2.63.2",
+          "tiff": "4.7.2",
+          "uhdr": "2.0.2",
+          "vips": "8.18.7",
+          "webp": "1.6.0",
+          "xml2": "2.15.4",
+          "zlib-ng": "2.3.3",
+          "sharp": "0.35.5"
+        }
+      },
+      "source": {
+        "width": 11648,
+        "height": 8736,
+        "depth": "ushort",
+        "channels": 3,
+        "tagged": true,
+        "profileSha256": "a846c455ec0f3c092f5887ab7d9cc4ed30dc3e081ebcf9792eac8e18414000eb",
+        "sourceSha256": "8971282d27d496205c37decd84d571d9e2f01437b886b8a63a05030b5803134c",
+        "sourceBytes": 610543600,
+        "format": "tiff"
+      },
+      "output": {
+        "width": 1640,
+        "height": 1262,
+        "bytes": 3582492,
+        "hashes": {
+          "encodedRgb16PixelsSha256": "7d784c37a8efafc53a951f9df07c56cb1554d04d986a5e30bcba9891ceceeed9",
+          "decodedOutputRgb16PixelsSha256": "7d784c37a8efafc53a951f9df07c56cb1554d04d986a5e30bcba9891ceceeed9",
+          "outputFileSha256": "69f09b67499718d03672e5dba194e51d14cf774d765336bc14028f6ff0759f03"
+        }
+      },
+      "baseline": {
+        "fileSha256": "69f09b67499718d03672e5dba194e51d14cf774d765336bc14028f6ff0759f03",
+        "decodedRgb16Sha256": "7d784c37a8efafc53a951f9df07c56cb1554d04d986a5e30bcba9891ceceeed9",
+        "fileBytesIdentical": true,
+        "decodedPixelsIdentical": true
+      },
+      "maxRssKiB": 489756,
+      "scratchBytesAfter": 0,
+      "cacheBytesAfter": 1892368444,
+      "completedAt": "2026-12-02T12:37:04.189Z",
+      "sampledPeakScratchBytes": 2221707640,
+      "sampledPeakCacheBytes": 1892368444,
+      "sampledPeakCombinedWorkingBytes": 4114076084
+    },
+    "warm-interactive": {
+      "name": "warm-interactive",
+      "records": [
+        {
+          "stage": "warm-reopen-new-process",
+          "elapsedMs": 3178.4720920000004
+        },
+        {
+          "stage": "overview",
+          "elapsedMs": 975.8475239999998
+        },
+        {
+          "stage": "crop-1",
+          "elapsedMs": 423.67736499999955
+        },
+        {
+          "stage": "crop-2",
+          "elapsedMs": 864.2382669999997
+        },
+        {
+          "stage": "crop-3",
+          "elapsedMs": 834.6618790000002
+        },
+        {
+          "stage": "crop-4",
+          "elapsedMs": 452.52163199999995
+        },
+        {
+          "stage": "crop-5",
+          "elapsedMs": 542.8172840000007
+        },
+        {
+          "stage": "crop-6",
+          "elapsedMs": 413.34850499999993
+        },
+        {
+          "stage": "crop-7",
+          "elapsedMs": 958.1512180000009
+        },
+        {
+          "stage": "crop-8",
+          "elapsedMs": 558.7695789999998
+        },
+        {
+          "stage": "crop-repeat",
+          "elapsedMs": 529.6147569999994
+        },
+        {
+          "stage": "deep-crop",
+          "elapsedMs": 364.93809599999986
+        },
+        {
+          "stage": "rotation-0.5",
+          "elapsedMs": 993.7679459999999
+        },
+        {
+          "stage": "style-float",
+          "elapsedMs": 856.995785000001
+        },
+        {
+          "stage": "caption",
+          "elapsedMs": 726.8182280000001
+        }
+      ],
+      "startedAt": "2026-12-02T12:37:04.304Z",
+      "environment": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "logicalCpus": 9,
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "totalMemoryBytes": 10451402752,
+        "sharpConcurrency": 1,
+        "sharpVersions": {
+          "aom": "3.15.1",
+          "archive": "3.8.9",
+          "cairo": "1.18.6",
+          "cgif": "0.5.4",
+          "exif": "0.6.26",
+          "expat": "2.8.5",
+          "ffi": "3.8.0",
+          "fontconfig": "2.18.3",
+          "freetype": "2.14.3",
+          "fribidi": "1.0.17",
+          "glib": "2.90.0",
+          "harfbuzz": "14.5.0",
+          "heif": "1.23.5",
+          "highway": "1.4.0",
+          "imagequant": "2.4.1",
+          "lcms": "2.19.1",
+          "mozjpeg": "0826579",
+          "pango": "1.58.2",
+          "pixman": "0.46.4",
+          "png": "1.6.58",
+          "proxy-libintl": "0.5",
+          "rsvg": "2.63.2",
+          "tiff": "4.7.2",
+          "uhdr": "2.0.2",
+          "vips": "8.18.7",
+          "webp": "1.6.0",
+          "xml2": "2.15.4",
+          "zlib-ng": "2.3.3",
+          "sharp": "0.35.5"
+        }
+      },
+      "previews": [
+        {
+          "label": "overview",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 973.3640770000006,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "c2333c2ae883062597ac8b3accb2a307866e2bff609b8ba1acdf531095b8462b",
+            "decodedOutputRgb16PixelsSha256": "7c98de7f77404634f93b56a575171c45f13c0b30afca65ff1d6d038d5e60e592",
+            "outputFileSha256": "1c351b308cbf0796635cf8711617fdb6f6f0a88e4c3683ca36da536248af346a"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "image": {
+              "x": 69,
+              "y": 51,
+              "width": 296,
+              "height": 222
+            },
+            "window": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "imageDpi": 999.5243243243243,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-1",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 420.9995060000001,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "dceae3e744048496e9cddb40cc4c6fd2631054bf56b31a8f7e384ac0f56a6250",
+            "decodedOutputRgb16PixelsSha256": "d76928b1ca0d34fa4cb69de1412282202e77e79367c07186ff463231dd12e6d3",
+            "outputFileSha256": "d0dcd2e63c6b3ddb8aba212c25a027f33913f1e30843a83fd26cca8badfa04cd"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "image": {
+              "x": 69,
+              "y": 51,
+              "width": 296,
+              "height": 222
+            },
+            "window": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 8386.56,
+              "height": 6289.92
+            },
+            "imageDpi": 719.6575135135134,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-2",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 859.2745500000001,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "718791263464902d3b78ebe783db6769f3f683dba7c0b4d8fc502bdfe5703e3e",
+            "decodedOutputRgb16PixelsSha256": "a95b229ae61da3085dbe7f4e79ab98fa5f4a95470bc93fdd067de53cab56542b",
+            "outputFileSha256": "3eb8104a292c73164a170720c8fe682cca9964a94ff7f2aa15f280ce48210bf0"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 44.999999999999986,
+              "width": 308,
+              "height": 234.00000000000003
+            },
+            "image": {
+              "x": 69,
+              "y": 50.999999999999986,
+              "width": 296,
+              "height": 222.00000000000003
+            },
+            "window": {
+              "x": 63,
+              "y": 44.999999999999986,
+              "width": 308,
+              "height": 234.00000000000003
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 7920.639999999999,
+              "height": 5940.48
+            },
+            "imageDpi": 679.6765405405404,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-3",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 830.169382,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "ad1974e0b9115abfdc3f793f9fc7ff064c87ccb25ba085ebf53ba10d77316779",
+            "decodedOutputRgb16PixelsSha256": "c84c255d4d9158d4a41922b7d8d9e5c8e272c645bcdc2be94de5ab7242186031",
+            "outputFileSha256": "6f8bf3d39967bf31b05ff39a7be430048c299e5ba7d80f6af40a599070445365"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45.000000000000014,
+              "width": 308,
+              "height": 233.99999999999997
+            },
+            "image": {
+              "x": 69,
+              "y": 51.000000000000014,
+              "width": 296,
+              "height": 221.99999999999997
+            },
+            "window": {
+              "x": 63,
+              "y": 45.000000000000014,
+              "width": 308,
+              "height": 233.99999999999997
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 7454.72,
+              "height": 5591.04
+            },
+            "imageDpi": 639.6955675675675,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-4",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 446.5150569999996,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "38cf545c7e436c106886af44d6eb02671be2ff19590677f5f9eb9b4498d5d256",
+            "decodedOutputRgb16PixelsSha256": "8c9d5d78a37df2c7ae47cbdec975e11eaec5bc7c3254942551654b58f4691013",
+            "outputFileSha256": "4776a55e499923124ff121ad7c7db1c450e40971d465b206d1b60d532b6d4dd1"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "image": {
+              "x": 69,
+              "y": 51,
+              "width": 296,
+              "height": 222
+            },
+            "window": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 6988.8,
+              "height": 5241.599999999999
+            },
+            "imageDpi": 599.7145945945945,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-5",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 540.2300539999997,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "f61cdf11f45ff4d25e13562624c001bb215c2347f8a0dc3c6c54291097c8c8f0",
+            "decodedOutputRgb16PixelsSha256": "7df6556d46e7c1fe0b3872c47edfc8b21c25f36dfcd8c95375fbb726630153ed",
+            "outputFileSha256": "498419b69312966c71c92ce396600a7c31bc9677b632e459f1b71b2463ffa47e"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "image": {
+              "x": 69,
+              "y": 51,
+              "width": 296,
+              "height": 222
+            },
+            "window": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 6522.879999999999,
+              "height": 4892.16
+            },
+            "imageDpi": 559.7336216216215,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-6",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 411.47428599999967,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "534d515acb1799ba3e8d1554df53142539fb1fb4748927d8e3ac755c78e174da",
+            "decodedOutputRgb16PixelsSha256": "b1b00b7a296118a92ab52a4068aa7d90f5aa70c1b5b49b7148e73fb695542d7c",
+            "outputFileSha256": "c7848cd5d4334467db9030384da3eb674c70eb641a5e9770f9c58226c84f42a8"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "image": {
+              "x": 69,
+              "y": 51,
+              "width": 296,
+              "height": 222
+            },
+            "window": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 6056.96,
+              "height": 4542.72
+            },
+            "imageDpi": 519.7526486486487,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-7",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 950.4166240000013,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "426db0cde401906ed6ef6a9c2fec569664a567ab6c1e328b47c73985383caaa9",
+            "decodedOutputRgb16PixelsSha256": "05de103b0f2e8117ac5c098aa66fc5bd58e5b555b7450ae12904154a58a0fc77",
+            "outputFileSha256": "0d27e0ff6e77886a917056a23fd366da8554e460423af48a389cfe1d674ccae1"
+          },
+          "sourceLevel": {
+            "width": 4096,
+            "height": 3072
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 62.99999999999997,
+              "y": 45,
+              "width": 308.00000000000006,
+              "height": 234
+            },
+            "image": {
+              "x": 68.99999999999997,
+              "y": 51,
+              "width": 296.00000000000006,
+              "height": 222
+            },
+            "window": {
+              "x": 62.99999999999997,
+              "y": 45,
+              "width": 308.00000000000006,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 5591.04,
+              "height": 4193.28
+            },
+            "imageDpi": 479.7716756756755,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-8",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 556.433395,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "4fc67bc50f8d33214ec9a1396740c14e3b099da52cab43fee06aff20c50d1031",
+            "decodedOutputRgb16PixelsSha256": "1917cc2871858fd06e308bf6d85bec8690677ab489e332e4a40bafd11dd1a835",
+            "outputFileSha256": "515ef10f34d6b4caca7087ec64ae5054557d966164105a5df20a575128c4242e"
+          },
+          "sourceLevel": {
+            "width": 4096,
+            "height": 3072
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "image": {
+              "x": 69,
+              "y": 51,
+              "width": 296,
+              "height": 222
+            },
+            "window": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 5125.119999999999,
+              "height": 3843.8399999999997
+            },
+            "imageDpi": 439.7907027027026,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "crop-repeat",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 525.8412009999993,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "4fc67bc50f8d33214ec9a1396740c14e3b099da52cab43fee06aff20c50d1031",
+            "decodedOutputRgb16PixelsSha256": "1917cc2871858fd06e308bf6d85bec8690677ab489e332e4a40bafd11dd1a835",
+            "outputFileSha256": "515ef10f34d6b4caca7087ec64ae5054557d966164105a5df20a575128c4242e"
+          },
+          "sourceLevel": {
+            "width": 4096,
+            "height": 3072
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "image": {
+              "x": 69,
+              "y": 51,
+              "width": 296,
+              "height": 222
+            },
+            "window": {
+              "x": 63,
+              "y": 45,
+              "width": 308,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 5125.119999999999,
+              "height": 3843.8399999999997
+            },
+            "imageDpi": 439.7907027027026,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "deep-crop",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 363.0826049999996,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "c5ccea5e5f283fa987188daa8ee8ce4e85bbf5319edd09165291e87de018f1dc",
+            "decodedOutputRgb16PixelsSha256": "b2f50a7c405bd4860939776a7f3f84a2b79ca91bbf118a1048275abf05326bbc",
+            "outputFileSha256": "238956f2a18e0f05431b0d0284d04ff4ccbcacdd7115f398ee1bfe9be179c9d9"
+          },
+          "sourceLevel": {
+            "width": 11648,
+            "height": 8736
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63,
+              "y": 45.000000000000014,
+              "width": 308,
+              "height": 233.99999999999997
+            },
+            "image": {
+              "x": 69,
+              "y": 51.000000000000014,
+              "width": 296,
+              "height": 221.99999999999997
+            },
+            "window": {
+              "x": 63,
+              "y": 45.000000000000014,
+              "width": 308,
+              "height": 233.99999999999997
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 931.84,
+              "height": 698.88
+            },
+            "imageDpi": 79.96194594594594,
+            "warnings": [
+              "The image supplies about 80 pixels per inch at this print size."
+            ]
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": [
+            "The image supplies about 80 pixels per inch at this print size."
+          ]
+        },
+        {
+          "label": "rotation-0.5",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 991.0047790000008,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "608c7a400115db63293bd979c26ad23cf7c913e72156352fb2d7acd42f21cea6",
+            "decodedOutputRgb16PixelsSha256": "4be969ade04976245b293c0c7df1fb38b7602062c921768c9835df47f8ba51c0",
+            "outputFileSha256": "8575a632572d62bf1bcc0fc09aa5d408ec346cebde632208a8cf262760d5fdaf"
+          },
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 63.74475376244018,
+              "y": 45,
+              "width": 306.51049247511963,
+              "height": 234
+            },
+            "image": {
+              "x": 69.74475376244018,
+              "y": 51,
+              "width": 294.51049247511963,
+              "height": 222
+            },
+            "window": {
+              "x": 63.74475376244018,
+              "y": 45,
+              "width": 306.51049247511963,
+              "height": 234
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11723.791493965262,
+              "height": 8837.31404537366
+            },
+            "croppedSource": {
+              "width": 11723.791493965262,
+              "height": 8837.31404537366
+            },
+            "imageDpi": 1011.1161114977069,
+            "warnings": [
+              "Arbitrary rotation exposes empty corners in the expanded image. Keeping the full bounding box preserves source edges."
+            ]
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": [
+            "Arbitrary rotation exposes empty corners in the expanded image. Keeping the full bounding box preserves source edges."
+          ]
+        },
+        {
+          "label": "style-float",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 855.4635990000006,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "9858e5165e06907f25b2e08479e4e30ba4c4fccc1375359614661cc2ef9228dd",
+            "decodedOutputRgb16PixelsSha256": "8a16fb5452b57236fd1f7c9895302a09f72eddba3398a359c6386a3bc7be3400",
+            "outputFileSha256": "091da6f265544e36f22816c5f4bb11e6862c87981edae88dd5919fac29c87fcf"
+          },
+          "sourceLevel": {
+            "width": 1024,
+            "height": 768
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 73.66666666666666,
+              "y": 53,
+              "width": 286.6666666666667,
+              "height": 218
+            },
+            "image": {
+              "x": 79.66666666666666,
+              "y": 59,
+              "width": 274.6666666666667,
+              "height": 206
+            },
+            "window": null,
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": null,
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "imageDpi": 1077.157281553398,
+            "warnings": []
+          },
+          "fonts": [],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        },
+        {
+          "label": "caption",
+          "width": 1024,
+          "height": 788,
+          "rendererElapsedMs": 724.1494029999994,
+          "cacheHit": true,
+          "hashes": {
+            "encodedRgb16PixelsSha256": "08e191f73b170604b493ca2d3d206df7fdd6debf85f7579ed3a9c9f2dfad181d",
+            "decodedOutputRgb16PixelsSha256": "0e1e0149e6013ca849af58ca5b694ae7687d288da4acc955e9e27d2a8b62e5fb",
+            "outputFileSha256": "bf995ac802cb7d2c7552acba4bd8d5d338245051ffeed573bfc42372daa7e3a6"
+          },
+          "sourceLevel": {
+            "width": 1024,
+            "height": 768
+          },
+          "layout": {
+            "widthMm": 434,
+            "heightMm": 334,
+            "page": {
+              "x": 17,
+              "y": 17,
+              "width": 400,
+              "height": 300
+            },
+            "available": {
+              "x": 45,
+              "y": 45,
+              "width": 344,
+              "height": 234
+            },
+            "paper": {
+              "x": 77,
+              "y": 45,
+              "width": 280,
+              "height": 213
+            },
+            "image": {
+              "x": 83,
+              "y": 51,
+              "width": 268,
+              "height": 201
+            },
+            "window": {
+              "x": 77,
+              "y": 45,
+              "width": 280,
+              "height": 213
+            },
+            "frameOuter": {
+              "x": 12,
+              "y": 12,
+              "width": 410,
+              "height": 310
+            },
+            "caption": {
+              "x": 45,
+              "y": 263,
+              "width": 344,
+              "height": 16
+            },
+            "rotatedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "croppedSource": {
+              "width": 11648,
+              "height": 8736
+            },
+            "imageDpi": 1103.95223880597,
+            "warnings": []
+          },
+          "fonts": [
+            {
+              "family": "Geist Mono",
+              "file": "GeistMono-Regular.ttf",
+              "sha256": "bfd162142d91101521a55f56ef37e8a641ea9f2eb6946fb2df8284a7880fa221"
+            }
+          ],
+          "iccSha256": "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353",
+          "warnings": []
+        }
+      ],
+      "repeat": {
+        "fileBytesIdentical": true,
+        "decodedPixelsIdentical": true
+      },
+      "cropTiming": {
+        "samples": 8,
+        "p50Ms": 542.8172840000007,
+        "p95Ms": 958.1512180000009,
+        "minimumMs": 413.34850499999993,
+        "maximumMs": 958.1512180000009,
+        "percentileMethod": "nearest-rank"
+      },
+      "maxRssKiB": 376740,
+      "scratchBytesAfter": 0,
+      "cacheBytesAfter": 1892368444,
+      "completedAt": "2026-12-02T12:37:17.002Z",
+      "sampledPeakScratchBytes": 49257202,
+      "sampledPeakCacheBytes": 1892368467,
+      "sampledPeakCombinedWorkingBytes": 1941625669
+    },
+    "reference-preview": {
+      "name": "reference-preview",
+      "records": [
+        {
+          "stage": "reference-overview-300dpi",
+          "elapsedMs": 42070.049667
+        },
+        {
+          "stage": "reference-caption-300dpi",
+          "elapsedMs": 41587.156427999995
+        }
+      ],
+      "startedAt": "2026-12-02T12:37:17.122Z",
+      "environment": {
+        "node": "v24.22.3",
+        "platform": "linux",
+        "arch": "x64",
+        "logicalCpus": 9,
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "totalMemoryBytes": 10451402752,
+        "sharpConcurrency": 1,
+        "sharpVersions": {
+          "aom": "3.15.1",
+          "archive": "3.8.9",
+          "cairo": "1.18.6",
+          "cgif": "0.5.4",
+          "exif": "0.6.26",
+          "expat": "2.8.5",
+          "ffi": "3.8.0",
+          "fontconfig": "2.18.3",
+          "freetype": "2.14.3",
+          "fribidi": "1.0.17",
+          "glib": "2.90.0",
+          "harfbuzz": "14.5.0",
+          "heif": "1.23.5",
+          "highway": "1.4.0",
+          "imagequant": "2.4.1",
+          "lcms": "2.19.1",
+          "mozjpeg": "0826579",
+          "pango": "1.58.2",
+          "pixman": "0.46.4",
+          "png": "1.6.58",
+          "proxy-libintl": "0.5",
+          "rsvg": "2.63.2",
+          "tiff": "4.7.2",
+          "uhdr": "2.0.2",
+          "vips": "8.18.7",
+          "webp": "1.6.0",
+          "xml2": "2.15.4",
+          "zlib-ng": "2.3.3",
+          "sharp": "0.35.5"
+        }
+      },
+      "comparisons": [
+        {
+          "label": "overview",
+          "width": 1024,
+          "height": 788,
+          "layoutIdentical": true,
+          "fontEvidenceIdentical": true,
+          "fontCount": 0,
+          "outputIccIdentical": true,
+          "wholeRaster": {
+            "samples": 2420736,
+            "maeCodeValues": 0.5373758228902284,
+            "rmseCodeValues": 3.488683902920652,
+            "p99CodeValues": 11,
+            "maximumCodeValues": 133,
+            "identicalFraction": 0.8769894775803723,
+            "withinOneCodeValueFraction": 0.9555358370346869
+          },
+          "photoInterior": {
+            "samples": 1080558,
+            "maeCodeValues": 0.05144008928720161,
+            "rmseCodeValues": 0.3423510760620639,
+            "p99CodeValues": 1,
+            "maximumCodeValues": 14,
+            "identicalFraction": 0.9582789632763813,
+            "withinOneCodeValueFraction": 0.9981417008619621
+          },
+          "notes": "RGB8 code-value differences; interactive sampling is approximate. No display-calibration or real-photo quality claim."
+        },
+        {
+          "label": "caption",
+          "width": 1024,
+          "height": 788,
+          "layoutIdentical": true,
+          "fontEvidenceIdentical": true,
+          "fontCount": 1,
+          "outputIccIdentical": true,
+          "wholeRaster": {
+            "samples": 2420736,
+            "maeCodeValues": 0.6231385826459391,
+            "rmseCodeValues": 4.487749672407937,
+            "p99CodeValues": 16,
+            "maximumCodeValues": 191,
+            "identicalFraction": 0.8707000680784687,
+            "withinOneCodeValueFraction": 0.9551970970812182
+          },
+          "photoInterior": {
+            "samples": 883596,
+            "maeCodeValues": 0.0435244161358811,
+            "rmseCodeValues": 0.20862506114050897,
+            "p99CodeValues": 1,
+            "maximumCodeValues": 1,
+            "identicalFraction": 0.9564755838641189,
+            "withinOneCodeValueFraction": 1
+          },
+          "notes": "RGB8 code-value differences; interactive sampling is approximate. No display-calibration or real-photo quality claim."
+        }
+      ],
+      "maxRssKiB": 554520,
+      "scratchBytesAfter": 0,
+      "cacheBytesAfter": 1892368444,
+      "completedAt": "2026-12-02T12:38:40.851Z",
+      "sampledPeakScratchBytes": 2229162360,
+      "sampledPeakCacheBytes": 1892368444,
+      "sampledPeakCombinedWorkingBytes": 4121530804
+    }
+  },
+  "initialColdImport": {
+    "name": "cold-import",
+    "records": [
+      {
+        "stage": "cold-import-and-linear-pyramid",
+        "elapsedMs": 35256.108025
+      }
+    ],
+    "startedAt": "2026-12-02T12:23:22.292Z",
+    "environment": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "logicalCpus": 9,
+      "sharpConcurrency": 1,
+      "sharpVersions": {
+        "aom": "3.15.1",
+        "archive": "3.8.9",
+        "cairo": "1.18.6",
+        "cgif": "0.5.4",
+        "exif": "0.6.26",
+        "expat": "2.8.5",
+        "ffi": "3.8.0",
+        "fontconfig": "2.18.3",
+        "freetype": "2.14.3",
+        "fribidi": "1.0.17",
+        "glib": "2.90.0",
+        "harfbuzz": "14.5.0",
+        "heif": "1.23.5",
+        "highway": "1.4.0",
+        "imagequant": "2.4.1",
+        "lcms": "2.19.1",
+        "mozjpeg": "0826579",
+        "pango": "1.58.2",
+        "pixman": "0.46.4",
+        "png": "1.6.58",
+        "proxy-libintl": "0.5",
+        "rsvg": "2.63.2",
+        "tiff": "4.7.2",
+        "uhdr": "2.0.2",
+        "vips": "8.18.7",
+        "webp": "1.6.0",
+        "xml2": "2.15.4",
+        "zlib-ng": "2.3.3",
+        "sharp": "0.35.5"
+      }
+    },
+    "source": {
+      "width": 11648,
+      "height": 8736,
+      "depth": "ushort",
+      "channels": 3,
+      "tagged": true,
+      "profileSha256": "a846c455ec0f3c092f5887ab7d9cc4ed30dc3e081ebcf9792eac8e18414000eb",
+      "sourceSha256": "8971282d27d496205c37decd84d571d9e2f01437b886b8a63a05030b5803134c",
+      "sourceBytes": 610543600,
+      "format": "tiff"
+    },
+    "thumbnailBytes": 50595,
+    "cacheBytes": 1892368444,
+    "maxRssKiB": 800412,
+    "scratchBytesAfter": 0,
+    "cacheBytesAfter": 1892368444,
+    "completedAt": "2026-12-02T12:23:57.553Z",
+    "sampledPeakScratchBytes": 0,
+    "sampledPeakCacheBytes": 2236617202,
+    "sampledPeakCombinedWorkingBytes": 2236617202
+  },
+  "gui": {
+    "scope": "Headless production Electron offscreen GUI with native 101.756928 MP input and real CDP pointer events. Reuses an existing linear source cache. RAF/long-task and event-to-DOM measurements are synthetic environment observations, not physical desktop FPS or display latency.",
+    "status": "passed",
+    "events": [
+      {
+        "name": "warm-native-import-and-first-current-preview",
+        "detail": {
+          "width": 11648,
+          "height": 8736,
+          "importIpcMs": 5014.681979999999,
+          "importToVisibleMs": 5439.2144579999995,
+          "importThroughPreviewCurrentMs": 6880.478628999999,
+          "previewNativeMs": 1327.7742830000007,
+          "cacheHit": true,
+          "source": {
+            "width": 11648,
+            "height": 8736,
+            "depth": "ushort",
+            "channels": 3,
+            "tagged": true,
+            "profileSha256": "a846c455ec0f3c092f5887ab7d9cc4ed30dc3e081ebcf9792eac8e18414000eb",
+            "sourceSha256": "8971282d27d496205c37decd84d571d9e2f01437b886b8a63a05030b5803134c",
+            "sourceBytes": 610543600,
+            "format": "tiff"
+          }
+        }
+      },
+      {
+        "name": "resize-30-step-pointer",
+        "detail": {
+          "trustedPointerEvents": 30,
+          "distinctLiveDocumentRects": 30,
+          "previewRequestsDuringGesture": 0,
+          "previewRequestsAfterRelease": 1,
+          "gestureObservationMs": 1032.300000000745,
+          "eventToDom": {
+            "count": 30,
+            "minimum": 1.199999999254942,
+            "median": 1.5,
+            "p95": 2,
+            "maximum": 2.400000000372529,
+            "unit": "ms",
+            "percentileMethod": "nearest-rank"
+          },
+          "rafIntervals": {
+            "count": 61,
+            "minimum": 16.599999999998545,
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272,
+            "maximum": 16.800000000000182,
+            "unit": "ms",
+            "percentileMethod": "nearest-rank"
+          },
+          "rafSamples": 62,
+          "longTaskSupported": true,
+          "longTasks": [],
+          "releaseToCurrentMs": 1724.2461070000008,
+          "nativeElapsedMs": 1422.772285000001,
+          "ipcElapsedMs": 1427.4955739999987,
+          "cacheHit": true,
+          "documentRevision": 30,
+          "finalRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0.78,
+            "height": 0.78
+          },
+          "finalBoundInputs": {
+            "左侧 X": "0",
+            "上侧 Y": "0",
+            "宽度": "78",
+            "高度": "78"
+          },
+          "observationNotes": "Thirty CDP mouse steps paced with 20 ms host pauses. Event-to-DOM is event dispatch to observed bound-style mutation, not event-to-photon latency. Screenshot excluded from observation interval. No physical desktop FPS claim."
+        }
+      },
+      {
+        "name": "pan-30-step-pointer",
+        "detail": {
+          "trustedPointerEvents": 30,
+          "distinctLiveDocumentRects": 30,
+          "previewRequestsDuringGesture": 0,
+          "previewRequestsAfterRelease": 1,
+          "gestureObservationMs": 1106.4000000003725,
+          "eventToDom": {
+            "count": 30,
+            "minimum": 1.1000000014901161,
+            "median": 1.400000000372529,
+            "p95": 4.300000000745058,
+            "maximum": 5.299999998882413,
+            "unit": "ms",
+            "percentileMethod": "nearest-rank"
+          },
+          "rafIntervals": {
+            "count": 66,
+            "minimum": 16.5,
+            "median": 16.69999999999891,
+            "p95": 16.700000000000728,
+            "maximum": 16.80000000000109,
+            "unit": "ms",
+            "percentileMethod": "nearest-rank"
+          },
+          "rafSamples": 67,
+          "longTaskSupported": true,
+          "longTasks": [],
+          "releaseToCurrentMs": 909.2533060000005,
+          "nativeElapsedMs": 611.025447,
+          "ipcElapsedMs": 615.5313480000004,
+          "cacheHit": true,
+          "documentRevision": 60,
+          "finalRect": {
+            "x": 0.12,
+            "y": 0.1,
+            "width": 0.78,
+            "height": 0.78
+          },
+          "finalBoundInputs": {
+            "左侧 X": "12",
+            "上侧 Y": "10",
+            "宽度": "78",
+            "高度": "78"
+          },
+          "observationNotes": "Thirty CDP mouse steps paced with 20 ms host pauses. Event-to-DOM is event dispatch to observed bound-style mutation, not event-to-photon latency. Screenshot excluded from observation interval. No physical desktop FPS claim."
+        }
+      },
+      {
+        "name": "native-300ppi-reference-preview",
+        "detail": {
+          "switchToCurrentMs": 48632.175034,
+          "nativeElapsedMs": 46517.459365,
+          "raster": {
+            "role": "preview",
+            "fullWidth": 5126,
+            "fullHeight": 3945,
+            "width": 1152,
+            "height": 887,
+            "format": "png",
+            "depth": 8,
+            "dpi": 300,
+            "resampling": "lanczos3-linear-float32",
+            "sampling": "full-master-reference",
+            "sourceLevel": {
+              "width": 11648,
+              "height": 8736
+            }
+          },
+          "crop": {
+            "x": 0.12,
+            "y": 0.1,
+            "width": 0.78,
+            "height": 0.78
+          }
+        }
+      },
+      {
+        "name": "PASS",
+        "detail": {
+          "finalQuality": "interactive",
+          "switchBackToCurrentMs": 1235.8273319999935,
+          "finalCacheHit": true,
+          "nativePreviewCalls": 5,
+          "sourceSizeAndModificationTimeUnchanged": true,
+          "cachePreserved": true
+        }
+      }
+    ],
+    "errors": [],
+    "measurementNotes": [
+      "Electron was launched with --headless, --ozone-platform=headless and --disable-gpu, at a 1440x1080 BrowserWindow. RAF cadence is not a physical desktop FPS measurement.",
+      "releaseToCurrentMs includes the 250 ms quiescence verification inside waitCurrent. It is a conservative verified-completion duration, not pure paint latency.",
+      "switchToCurrentMs and switchBackToCurrentMs include quiescence verification and screenshot generation before the observation is recorded. Use nativeElapsedMs or nativeCalls IPC duration for rendering timings.",
+      "Gesture event-to-DOM values observe trusted pointer dispatch to reactive crop-style mutation. They do not include device input or display presentation. Screenshots occur outside the gesture measurement interval.",
+      "Source modification verification compares byte size and mtime; the native renderer independently reports the same source SHA-256 and embedded ICC SHA-256. The harness does not claim an additional post-run full-file hash pass.",
+      "All four screenshots were visually inspected: resize and pan show held-gesture state with changed crop fields and a stale right preview; reference and final interactive show completed current native previews with no error overlays."
+    ],
+    "previewCalls": [
+      {
+        "quality": "interactive",
+        "maxSize": 1152,
+        "elapsedMs": 1327.7742830000007,
+        "cacheHit": true,
+        "raster": {
+          "role": "preview",
+          "fullWidth": 5126,
+          "fullHeight": 3945,
+          "width": 1152,
+          "height": 887,
+          "format": "png",
+          "depth": 8,
+          "dpi": 300,
+          "resampling": "lanczos3-linear-float32",
+          "sampling": "linear-pyramid-v1",
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          }
+        }
+      },
+      {
+        "quality": "interactive",
+        "maxSize": 1152,
+        "elapsedMs": 1422.772285000001,
+        "cacheHit": true,
+        "raster": {
+          "role": "preview",
+          "fullWidth": 5126,
+          "fullHeight": 3945,
+          "width": 1152,
+          "height": 887,
+          "format": "png",
+          "depth": 8,
+          "dpi": 300,
+          "resampling": "lanczos3-linear-float32",
+          "sampling": "linear-pyramid-v1",
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          }
+        }
+      },
+      {
+        "quality": "interactive",
+        "maxSize": 1152,
+        "elapsedMs": 611.025447,
+        "cacheHit": true,
+        "raster": {
+          "role": "preview",
+          "fullWidth": 5126,
+          "fullHeight": 3945,
+          "width": 1152,
+          "height": 887,
+          "format": "png",
+          "depth": 8,
+          "dpi": 300,
+          "resampling": "lanczos3-linear-float32",
+          "sampling": "linear-pyramid-v1",
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          }
+        }
+      },
+      {
+        "quality": "reference",
+        "maxSize": 1152,
+        "elapsedMs": 46517.459365,
+        "cacheHit": null,
+        "raster": {
+          "role": "preview",
+          "fullWidth": 5126,
+          "fullHeight": 3945,
+          "width": 1152,
+          "height": 887,
+          "format": "png",
+          "depth": 8,
+          "dpi": 300,
+          "resampling": "lanczos3-linear-float32",
+          "sampling": "full-master-reference",
+          "sourceLevel": {
+            "width": 11648,
+            "height": 8736
+          }
+        }
+      },
+      {
+        "quality": "interactive",
+        "maxSize": 1152,
+        "elapsedMs": 675.1435769999953,
+        "cacheHit": true,
+        "raster": {
+          "role": "preview",
+          "fullWidth": 5126,
+          "fullHeight": 3945,
+          "width": 1152,
+          "height": 887,
+          "format": "png",
+          "depth": 8,
+          "dpi": 300,
+          "resampling": "lanczos3-linear-float32",
+          "sampling": "linear-pyramid-v1",
+          "sourceLevel": {
+            "width": 2048,
+            "height": 1536
+          }
+        }
+      }
+    ]
+  },
+  "localGates": {
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "tests": {
+      "filesPassed": 30,
+      "testsPassed": 268,
+      "skipped": 2,
+      "failed": 0
+    },
+    "gearGui": "save/restart/update/reapply/delete passed; actual private source unchanged; no page/console errors"
+  },
+  "preFinalAndFinalPreviewPngEquality": [
+    {
+      "file": "caption.png",
+      "identical": true,
+      "sha256": "bf995ac802cb7d2c7552acba4bd8d5d338245051ffeed573bfc42372daa7e3a6"
+    },
+    {
+      "file": "crop-1.png",
+      "identical": true,
+      "sha256": "d0dcd2e63c6b3ddb8aba212c25a027f33913f1e30843a83fd26cca8badfa04cd"
+    },
+    {
+      "file": "crop-2.png",
+      "identical": true,
+      "sha256": "3eb8104a292c73164a170720c8fe682cca9964a94ff7f2aa15f280ce48210bf0"
+    },
+    {
+      "file": "crop-3.png",
+      "identical": true,
+      "sha256": "6f8bf3d39967bf31b05ff39a7be430048c299e5ba7d80f6af40a599070445365"
+    },
+    {
+      "file": "crop-4.png",
+      "identical": true,
+      "sha256": "4776a55e499923124ff121ad7c7db1c450e40971d465b206d1b60d532b6d4dd1"
+    },
+    {
+      "file": "crop-5.png",
+      "identical": true,
+      "sha256": "498419b69312966c71c92ce396600a7c31bc9677b632e459f1b71b2463ffa47e"
+    },
+    {
+      "file": "crop-6.png",
+      "identical": true,
+      "sha256": "c7848cd5d4334467db9030384da3eb674c70eb641a5e9770f9c58226c84f42a8"
+    },
+    {
+      "file": "crop-7.png",
+      "identical": true,
+      "sha256": "0d27e0ff6e77886a917056a23fd366da8554e460423af48a389cfe1d674ccae1"
+    },
+    {
+      "file": "crop-8.png",
+      "identical": true,
+      "sha256": "515ef10f34d6b4caca7087ec64ae5054557d966164105a5df20a575128c4242e"
+    },
+    {
+      "file": "crop-repeat.png",
+      "identical": true,
+      "sha256": "515ef10f34d6b4caca7087ec64ae5054557d966164105a5df20a575128c4242e"
+    },
+    {
+      "file": "deep-crop.png",
+      "identical": true,
+      "sha256": "238956f2a18e0f05431b0d0284d04ff4ccbcacdd7115f398ee1bfe9be179c9d9"
+    },
+    {
+      "file": "overview.png",
+      "identical": true,
+      "sha256": "1c351b308cbf0796635cf8711617fdb6f6f0a88e4c3683ca36da536248af346a"
+    },
+    {
+      "file": "reference-caption.png",
+      "identical": true,
+      "sha256": "2ce39ba1aaafdd7cd434a389b9e8b15639b04171afad6820fd53c325a33edcad"
+    },
+    {
+      "file": "reference-overview.png",
+      "identical": true,
+      "sha256": "405aff4bc03eba789e1cd27dcdff9caa8b6538dd7cc64f9b4c6170bb6126e2d8"
+    },
+    {
+      "file": "rotation-0.5.png",
+      "identical": true,
+      "sha256": "8575a632572d62bf1bcc0fc09aa5d408ec346cebde632208a8cf262760d5fdaf"
+    },
+    {
+      "file": "style-float.png",
+      "identical": true,
+      "sha256": "091da6f265544e36f22816c5f4bb11e6862c87981edae88dd5919fac29c87fcf"
+    }
+  ],
+  "finalCompiledHashes": {
+    "main/fine-art-cli.js": "cc2e860eae6588482697cd1b40c3597d32df6e0a5495377b87c16c31249772e0",
+    "main/imaging/annotations.js": "6cbf16463b0fbd9d7fa7069ff93e277683553e31e90c21a13544dbaac3c84a3b",
+    "main/imaging/captions.js": "7217fd8f485d55ddf70f6fc1282f4a04230d0ce93d0047fe4fa86b58f7512bc3",
+    "main/imaging/color.js": "54a1c60658b29fe92b30c65b74b43f795321884f9c424cb5f90f6baea696bd80",
+    "main/imaging/composition.js": "2de5eed2d867fa2677c9750825d06f9a675bcffed8243d7ccf0512632e8c8f85",
+    "main/imaging/detail-preview.js": "5d3b10bbb3b876a9d46544c89ea4075f47560d1a4d1f47196edc1094f5b528d4",
+    "main/imaging/fine-art-cache.js": "13de95878bea18d29c1c64a2314042235e98f7c6d029e6337026b900a5a1b858",
+    "main/imaging/fine-art-color.js": "62cd2a22aa6be9f1ace45cdd26eaa39b56f570d0a88a16bb82010bf3599b69fd",
+    "main/imaging/fine-art-materials.js": "076bfefac3020e009c8c58f3e93a129e431599dfc0f00b16286a691692472d3c",
+    "main/imaging/fine-art-preview-source.js": "42c8bc2f0120017cfb9e7dd77fb3ae40a080ea33b02b1da4b3426ad1528510bf",
+    "main/imaging/fine-art-renderer.js": "748b44da1acf37f3b64645596f802d90f86bae7a069d5b30bf904c8bef5599b3",
+    "main/imaging/fine-art-tiff.js": "9c79b79b6e52896b3b88fe1334106e86f709cd559331517c090b5bcb8e32dedc",
+    "main/imaging/fine-art-worker.js": "e6c9e312ded88c6a5546e778ed3e287cd426b9637a078fd77a453d9d7d0b001e",
+    "main/imaging/fonts.js": "738ac46637c8c0a0a43c22e5994ccfc047103775d3edaf7623b29c7aa7523651",
+    "main/imaging/index.js": "09886e704c360a75a0177cce3ffdccd154ac31d2199828f0957e07801532d6db",
+    "main/imaging/preview-cache.js": "63e77c457e90e13c6b3061ff7f88d7a92a5ad8a31a2d913b5ec9dd26bf379575",
+    "main/imaging/worker.js": "9c2e90e7f2e7b9fb420f51a82b3c79e446b43857953a0a6989fa8ccb3a864e9e",
+    "main/index.js": "9afdc245feefbe89a0d234c15ef1ac4ebbc241f64a7a66113b97c845cc54dced",
+    "main/ipc/fine-art-gear.js": "c43f50cd2424f39b085c18fd1315b8bd3ec33edd492a157c4465793636b8ff47",
+    "main/ipc/fine-art.js": "72c8143cad01d6b0ab065085379f9d8fd61b7bd740597039ffa1808a237a25c7",
+    "main/ipc/images.js": "272e7b4983b5dc7e63b85f53325f6d12ab415e4d167eedb7138352ae1610f96a",
+    "main/preload.js": "9297c89495b3ad994b825f8ab428a44bfe804cdefb73fabd0343d2e123c78bc2",
+    "main/services/assets.js": "51ed95e2b9bbe867fb99e8f0219501ce4c398211b014a6a74be20ef425f21030",
+    "main/services/fine-art-export.js": "967c4271f14d19e30e36c2c797cef6ea272c4aee46bd960c218a6cef4a39a09b",
+    "main/services/fine-art-gear.js": "b4943ababe3c0d82a8496ce971df196128a8cb030426cf0b80f7e832ca6af1bd",
+    "main/services/fine-art-projects.js": "291baa1bfdbd2c2d3d18384fb8639f96f0ee717e1495d28b295199fce0587358",
+    "main/services/presets.js": "ef93b86d8b1275df5d9fa3fabf4ca5748ac59b483cf0857f7b1d87c023a2e299",
+    "main/services/render-jobs.js": "6e877cae0ee6c3d13f67a9f9c321c5b9b480a6c4b767fcc9573c5ec3b8a00d93",
+    "main/services/supporter.js": "905783d10372f90dec00e96bd738e4ed31b30831b79258a8074a98d316e5955f",
+    "main/services/validation.js": "e170f2beb8bc4b2d9e3d87c61493b89d7cdaba40c61214510bd473b88adad9e1",
+    "main/store/index.js": "4ea49f68d91d6b3f013b24b47eec4b1062133b83d59bbfa9f044676043a0bb72",
+    "main/store/module/app.js": "1b6271957a65b721b3be236ceae3688cca66983deea8c57b97655298b6c54c03",
+    "main/types/index.js": "fc9c6096246805c2075c83ab1b96082eda2fc98c240a2502caa82f1966096b71",
+    "main/updates/index.js": "915974435d267bb61b8e224aad77057797373e36e00341a6b98961b347f63a03",
+    "shared/contracts.js": "f14a59805eb63819f5ec8cb76d6b0887426c550f981ff517e74790eb3f1d8746",
+    "shared/defaults.js": "127b082b6a61bfa75ebcceffc011c60e2657745e0a63d3349132b37cddec098a",
+    "shared/fine-art-api.js": "dd9b7bcddcce03e049206644deafc99ded0189ea0be0812042bb2f6d9f2d4a7d",
+    "shared/fine-art-gear.js": "6af47b6da40553c3016ec75b5340a1ff8785827b3ecc99597a32d52b15814807",
+    "shared/fine-art.js": "70b2c49bf16d8a8bd291221a6eec4c3d0af33cf85d27942d7c425938194da5a9",
+    "shared/layout.js": "035f8f27310ccba009c9f1ad093b1f55aa76758b5eb32552d3e3ea6c2edf9905"
+  }
+}

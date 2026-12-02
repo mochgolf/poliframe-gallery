@@ -25,6 +25,8 @@ export function useFineArtEditor() {
   const preview = ref<FineArtPreview | null>(null)
   const previewRevision = ref(-1)
   const previewSize = ref(1024)
+  const previewQuality = ref<'interactive' | 'reference'>('interactive')
+  const interacting = ref(false)
   const rendering = ref(false)
   const operation = ref<Operation>(null)
   const error = ref('')
@@ -44,13 +46,14 @@ export function useFineArtEditor() {
   let previewTimer: ReturnType<typeof setTimeout> | undefined
   let previewSequence = 0
   let previewRunning = false
-  let nextPreview: { doc: FineArtDocument, photoId: string, sequence: number, maxSize: number } | null = null
+  let nextPreview: { doc: FineArtDocument, photoId: string, sequence: number, maxSize: number, quality: 'interactive' | 'reference' } | null = null
 
   const dirty = computed(() => !!photo.value && fingerprint(document.value) !== savedFingerprint.value)
   const busy = computed(() => operation.value !== null)
   const canUndo = computed(() => history.value.length > 0 && !busy.value)
   const canRedo = computed(() => future.value.length > 0 && !busy.value)
-  const previewCurrent = computed(() => !!preview.value && previewRevision.value === document.value.revision && !previewError.value)
+  const previewCurrent = computed(() => !!preview.value && previewRevision.value === document.value.revision
+    && (!preview.value.quality || preview.value.quality === previewQuality.value) && !previewError.value)
   const geometry = computed(() => {
     if (!photo.value)
       return { layout: null, error: '' }
@@ -95,13 +98,22 @@ export function useFineArtEditor() {
 
   function beginInteraction() {
     gestureStart ??= clone(document.value)
+    interacting.value = true
+    previewSequence++
+    if (previewTimer)
+      clearTimeout(previewTimer)
+    nextPreview = null
   }
 
   function endInteraction() {
+    const ended = !!gestureStart
     if (gestureStart && fingerprint(gestureStart) !== fingerprint(document.value))
       pushHistory(gestureStart)
     gestureStart = null
+    interacting.value = false
     lastEdit = { key: '', time: 0 }
+    if (ended)
+      queuePreview(true)
   }
 
   function undo() {
@@ -139,7 +151,7 @@ export function useFineArtEditor() {
         const job = nextPreview
         nextPreview = null
         try {
-          const result = await api.fineArt.preview(job.doc, job.photoId, job.maxSize)
+          const result = await api.fineArt.preview(job.doc, job.photoId, job.maxSize, job.quality)
           if (!disposed && job.sequence === previewSequence && photo.value?.id === job.photoId) {
             preview.value = result
             previewRevision.value = job.doc.revision
@@ -165,19 +177,19 @@ export function useFineArtEditor() {
     if (previewTimer)
       clearTimeout(previewTimer)
     nextPreview = null
-    if (!photo.value || disposed)
+    if (!photo.value || disposed || gestureStart)
       return
     const sequence = previewSequence
     const snapshot = clone(document.value)
     const photoId = photo.value.id
     previewError.value = ''
     previewTimer = setTimeout(() => {
-      nextPreview = { doc: snapshot, photoId, sequence, maxSize: previewSize.value }
+      nextPreview = { doc: snapshot, photoId, sequence, maxSize: previewSize.value, quality: previewQuality.value }
       void drainPreviews()
     }, immediate ? 0 : 160)
   }
 
-  watch([document, photo], () => queuePreview())
+  watch([document, photo, previewQuality], () => queuePreview())
 
   function setPreviewSize(value: number) {
     if (!Number.isFinite(value) || value <= 0)
@@ -210,6 +222,7 @@ export function useFineArtEditor() {
     history.value = []
     future.value = []
     gestureStart = null
+    interacting.value = false
     lastEdit = { key: '', time: 0 }
     document.value = clone(next)
     photo.value = nextPhoto
@@ -446,6 +459,8 @@ export function useFineArtEditor() {
     photo,
     importPolicy,
     preview,
+    previewQuality,
+    interacting,
     previewRevision,
     rendering,
     operation,
